@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Barrel Loader · Atelier Mysterious trilogy on PC</title>
+<meta name="description" content="Plugin and mod loader for Atelier Sophie DX, Atelier Firis DX and Atelier Lydie &amp; Suelle DX on PC, with the essential fixes for each game.">
+<link rel="icon" href="barrel.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#plugins">Skip to the plugins</a>
+
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="#top" aria-label="Barrel Loader, back to the top">
+      <img src="barrel.svg" alt="" width="30" height="30">
+      <span>Barrel Loader</span>
+    </a>
+    <nav aria-label="Sections">
+      <a href="#download">Download</a>
+      <a href="#plugins">Plugins</a>
+      <a href="https://github.com/kaizocontacto-ui/barrel-loader">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="hero-in">
+      <p class="eyebrow">Atelier Mysterious trilogy · PC · Steam</p>
+      <h1>Barrel Loader</h1>
+      <p class="lede">Plugin and mod loader for <b>Atelier Sophie DX</b>, <b>Atelier Firis DX</b> and
+        <b>Atelier Lydie &amp; Suelle DX</b>. Each download comes with the essential fixes for its game, plus Graphics and Controller.</p>
+      <ul class="facts">
+        <li>The game's exe and PAK files are never changed</li>
+        <li>In-game menu on <kbd>F10</kbd> or <kbd>Select</kbd> + <kbd>Start</kbd></li>
+        <li>Keyboard, mouse and controller</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="download" class="downloads" aria-labelledby="download-title">
+    <h2 id="download-title" class="visually-hidden">Download</h2>
+    <div class="dl-grid">
+      <article class="dl" data-game="sophie">
+        <p class="dl-game">Atelier Sophie DX</p>
+        <p class="dl-ver">Steam version 1.02</p>
+        <p class="dl-what">Barrel Loader + <a href="#plugin-sophie-fixes">Sophie Fixes</a>, <a href="#plugin-graphics">Graphics</a> and <a href="#plugin-controller">Controller</a></p>
+        <a class="button" href="https://github.com/kaizocontacto-ui/barrel-loader/releases/latest/download/BarrelLoader-AtelierSophieDX.zip">Download .zip</a>
+      </article>
+      <article class="dl" data-game="firis">
+        <p class="dl-game">Atelier Firis DX</p>
+        <p class="dl-ver">Steam version 1.02</p>
+        <p class="dl-what">Barrel Loader + <a href="#plugin-journey-fixes">Journey Fixes</a>, <a href="#plugin-graphics">Graphics</a> and <a href="#plugin-controller">Controller</a></p>
+        <a class="button" href="https://github.com/kaizocontacto-ui/barrel-loader/releases/latest/download/BarrelLoader-AtelierFirisDX.zip">Download .zip</a>
+      </article>
+      <article class="dl" data-game="lydie">
+        <p class="dl-game">Atelier Lydie &amp; Suelle DX</p>
+        <p class="dl-ver">Steam version 1.01</p>
+        <p class="dl-what">Barrel Loader + <a href="#plugin-gallery-fixes">Gallery Fixes</a>, <a href="#plugin-graphics">Graphics</a> and <a href="#plugin-controller">Controller</a></p>
+        <a class="button" href="https://github.com/kaizocontacto-ui/barrel-loader/releases/latest/download/BarrelLoader-AtelierLydieSuelleDX.zip">Download .zip</a>
+      </article>
+    </div>
+    <ol class="steps">
+      <li><b>Extract the zip</b> next to the game's exe. In Steam: right-click the game, then <i>Manage &gt; Browse local files</i>.</li>
+      <li><b>Start the game</b> as usual.</li>
+      <li><b>Press <kbd>F10</kbd></b>, or <kbd>Select</kbd> + <kbd>Start</kbd> on a controller, to open the menu.</li>
+    </ol>
+    <p class="uninstall">To uninstall, delete <code>dinput8.dll</code> and the <code>barrel</code> folder.
+      Source code, license and all releases are on <a href="https://github.com/kaizocontacto-ui/barrel-loader">GitHub</a>.</p>
+  </section>
+
+  <section id="plugins" class="plugins" aria-labelledby="plugins-title">
+    <div class="plugins-head">
+      <h2 id="plugins-title">Plugins</h2>
+      <p>Every Barrel Plugin for the trilogy, with its options in the F10 menu.
+        Only Barrel Loader, the Fixes, Graphics and Controller are in the download for now; the rest are marked
+        <span class="tag soon">Not released yet</span>.</p>
+    </div>
+
+    <div class="highlights" id="highlights" aria-label="Highlights"></div>
+
+    <div class="filters" role="group" aria-label="Filter the plugins">
+      <div class="seg" id="game-filter" role="group" aria-label="Game">
+        <button type="button" data-game="all" aria-pressed="true">All games</button>
+        <button type="button" data-game="sophie" aria-pressed="false">Sophie</button>
+        <button type="button" data-game="firis" aria-pressed="false">Firis</button>
+        <button type="button" data-game="lydie" aria-pressed="false">Lydie &amp; Suelle</button>
+      </div>
+      <div class="chips" id="cat-filter" role="group" aria-label="Category"></div>
+      <label class="search">
+        <span class="visually-hidden">Search plugins and options</span>
+        <input id="search" type="search" placeholder="Search plugins" autocomplete="off">
+      </label>
+    </div>
+    <p class="count" id="count" aria-live="polite"></p>
+    <div class="grid" id="grid"></div>
+    <p class="empty" id="empty" hidden>Nothing matches. Try another game, category or word.</p>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="foot-in">
+    <p><img src="barrel.svg" alt="" width="22" height="22"> <b>Barrel Loader</b> · MIT License ·
+      built with <a href="https://github.com/TsudaKageyu/minhook">MinHook</a> (BSD-2-Clause) ·
+      <a href="https://github.com/kaizocontacto-ui/barrel-loader">Source code</a></p>
+    <p class="fine">Barrel Loader is a fan project. It is not affiliated with or endorsed by KOEI TECMO or GUST,
+      and it contains no game files.</p>
+  </div>
+</footer>
+
+<script src="plugins.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
