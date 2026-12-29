@@ -246,18 +246,7 @@ code { border-bottom-width: 1px; }
 .hero .logo img { width: min(520px, 70vw); height: auto; filter: drop-shadow(0 2px 6px rgba(0,0,0,.75)) drop-shadow(0 0 18px rgba(0,0,0,.45)); }
 
 .make { background: var(--bg2); border-top: 1px solid var(--line); padding: 44px 0 52px; margin-top: 48px; }
-.make-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px 36px; margin-top: 22px; }
-.make h3 { font-size: 1.3rem; margin: 0; }
-.make .kind { color: var(--muted); margin: 4px 0 10px; }
-.make ol { margin: 0 0 12px; padding-left: 22px; }
-.make li { margin: 6px 0; line-height: 1.5; }
-.make .example { margin-top: 26px; }
-.make summary { cursor: pointer; font-weight: 700; }
-.make pre { overflow-x: auto; background: #1f2328; color: #e6edf3; border-radius: 8px; padding: 16px 18px; margin-top: 12px; font-size: 0.85rem; line-height: 1.5; }
-.make pre code { background: none; color: inherit; padding: 0; white-space: pre; display: block; border: 0; font-size: inherit; }
-.make .ai { margin-top: 22px; padding: 12px 16px; border-left: 3px solid var(--line); background: var(--bg); }
 
-.make .make-go { margin-top: 22px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; color: var(--muted); }
 .guide { padding-top: 40px; padding-bottom: 56px; max-width: 860px; }
 .guide h1 { font-size: clamp(2.2rem, 5vw, 3.2rem); font-weight: 800; letter-spacing: -0.02em; margin-bottom: 12px; }
 .guide .lede { font-size: 1.15rem; margin-bottom: 22px; }
@@ -274,3 +263,6 @@ code { border-bottom-width: 1px; }
 .games { border-collapse: collapse; width: 100%; margin: 6px 0 10px; font-size: 0.95rem; }
 .games th, .games td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; }
 .games thead th { color: var(--muted); font-weight: 600; }
+.toc { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 18px 0 6px; font-weight: 600; }
+.guide .ai { margin-top: 16px; padding: 12px 16px; border-left: 3px solid var(--line); background: var(--bg2); }
+.top nav a[aria-current="page"] { text-decoration: underline; text-underline-offset: 4px; }

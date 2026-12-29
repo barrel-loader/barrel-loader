@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mod guide · Barrel Loader</title>
+<title>Make mods · Barrel Loader</title>
 <meta name="description" content="How to install, make and share Barrel Mods and Barrel Plugins for Atelier Sophie DX, Atelier Firis DX and Atelier Lydie &amp; Suelle DX, without opening or repacking PAK files.">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -13,16 +13,16 @@
   <div class="top-in">
     <a class="brand" href="index.html">Barrel Loader</a>
     <nav aria-label="Sections">
-      <a href="#install-mod">Install a mod</a>
-      <a href="#barrel-mod">Make a Barrel Mod</a>
-      <a href="#barrel-plugin">Make a Barrel Plugin</a>
-      <a href="#share">Share it</a>
+      <a href="index.html#download">Download</a>
+      <a href="index.html#inside">Plugins</a>
+      <a href="guide.html" aria-current="page">Make mods</a>
+      <a href="https://github.com/kaizocontacto-ui/barrel-loader">GitHub</a>
     </nav>
   </div>
 </header>
 
 <main class="guide wrap">
-  <h1>Mod guide</h1>
+  <h1>Make mods</h1>
   <p class="lede">How to install, make and share mods with Barrel Loader. No PAK file is ever opened, replaced or
     repacked: every mod lives in its own folder inside <code>barrel</code>, and removing that folder undoes it.</p>
 
@@ -36,6 +36,12 @@
       <tr><th>Arrival point (<code>[Arrivals]</code>)</th><td>No</td><td>Yes</td><td>No</td></tr>
     </tbody>
   </table>
+  <nav class="toc" aria-label="On this page">
+    <a href="#install-mod">Install a mod</a>
+    <a href="#barrel-mod">Make a Barrel Mod</a>
+    <a href="#barrel-plugin">Make a Barrel Plugin</a>
+    <a href="#share">Share it</a>
+  </nav>
   <p class="note">You need Barrel Loader installed first: the zip for your game from the <a href="index.html#download">download</a>.</p>
 
   <section id="install-mod">
@@ -125,7 +131,9 @@ S07_M_FOREST_01=S07_M_FOREST_01</code></pre>
     </ol>
     <p>The plugins in <a href="https://github.com/kaizocontacto-ui/barrel-loader/tree/main/src/plugins">src/plugins</a> are working
       examples, and the <a href="https://github.com/kaizocontacto-ui/barrel-loader#build-from-source">README</a> explains how to build them.
-      The <a href="ai-guide.md">AI guide</a> has the full API in one file, ready to give to an AI assistant.</p>
+      </p>
+    <p class="ai">Using an AI assistant? Give it <a href="ai-guide.md">this guide</a>: it explains Barrel Mods,
+      Barrel Plugins, the API and the rules that keep a mod working.</p>
     <details class="example">
       <summary>A plugin with one option in <kbd>F10</kbd></summary>
       <pre><code>#include &lt;windows.h&gt;

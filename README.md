@@ -9,7 +9,7 @@ and **Controller**. The Fixes names come from the alpha versions Gust gave the
 three games.
 
 **[Browse every plugin](https://kaizocontacto-ui.github.io/barrel-loader/)** ·
-**[Download](https://github.com/kaizocontacto-ui/barrel-loader/releases/latest)** · **[Mod guide](https://kaizocontacto-ui.github.io/barrel-loader/guide.html)**
+**[Download](https://github.com/kaizocontacto-ui/barrel-loader/releases/latest)** · **[Make mods](https://kaizocontacto-ui.github.io/barrel-loader/guide.html)**
 
 ## Download
 
@@ -134,7 +134,7 @@ Mods that don't break the story.
 
 ## Make and install mods
 
-The **[mod guide](https://kaizocontacto-ui.github.io/barrel-loader/guide.html)**
+The **[Make mods](https://kaizocontacto-ui.github.io/barrel-loader/guide.html)** page
 explains how to install a mod, make a Barrel Mod or a Barrel Plugin, and share
 it, without opening or repacking any PAK file.
 
@@ -155,7 +155,7 @@ the other mods in `build\bin\Release\barrel\plugins\`.
 ## Write a Barrel Plugin
 
 The API is in [`include/barrel.h`](include/barrel.h), and the
-[mod guide](https://kaizocontacto-ui.github.io/barrel-loader/guide.html#barrel-plugin)
+[Make mods](https://kaizocontacto-ui.github.io/barrel-loader/guide.html#barrel-plugin) page
 has a minimal example. Using an AI assistant? Give it [`docs/ai-guide.md`](docs/ai-guide.md): one
 file with Barrel Mods, Barrel Plugins, the API and the rules that keep a mod
 working.
