@@ -255,3 +255,4 @@ code { border-bottom-width: 1px; }
 .make summary { cursor: pointer; font-weight: 700; }
 .make pre { overflow-x: auto; background: #1f2328; color: #e6edf3; border-radius: 8px; padding: 16px 18px; margin-top: 12px; font-size: 0.85rem; line-height: 1.5; }
 .make pre code { background: none; color: inherit; padding: 0; white-space: pre; display: block; border: 0; font-size: inherit; }
+.make .ai { margin-top: 22px; padding: 12px 16px; border-left: 3px solid var(--line); background: var(--bg); }

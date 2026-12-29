@@ -173,6 +173,10 @@ are a complete example: they find the game's code with byte patterns, never
 fixed addresses, and a part that isn't found turns itself off and says so in
 the log.
 
+Using an AI assistant? Give it [`docs/ai-guide.md`](docs/ai-guide.md): one
+file with Barrel Mods, Barrel Plugins, the API and the rules that keep a mod
+working.
+
 ## License
 
 Barrel Loader and the Fixes are under the [MIT License](LICENSE).
