@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mod guide · Barrel Loader</title>
+<meta name="description" content="How to install, make and share Barrel Mods and Barrel Plugins for Atelier Sophie DX, Atelier Firis DX and Atelier Lydie &amp; Suelle DX, without opening or repacking PAK files.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="index.html">Barrel Loader</a>
+    <nav aria-label="Sections">
+      <a href="#install-mod">Install a mod</a>
+      <a href="#barrel-mod">Make a Barrel Mod</a>
+      <a href="#barrel-plugin">Make a Barrel Plugin</a>
+      <a href="#share">Share it</a>
+    </nav>
+  </div>
+</header>
+
+<main class="guide wrap">
+  <h1>Mod guide</h1>
+  <p class="lede">How to install, make and share mods with Barrel Loader. No PAK file is ever opened, replaced or
+    repacked: every mod lives in its own folder inside <code>barrel</code>, and removing that folder undoes it.</p>
+
+  <table class="games">
+    <thead><tr><th></th><th>Sophie DX</th><th>Firis DX</th><th>Lydie &amp; Suelle DX</th></tr></thead>
+    <tbody>
+      <tr><th>Barrel Plugins</th><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+      <tr><th>Barrel Mods (loose files)</th><td>Not tested yet</td><td>Yes</td><td>Yes</td></tr>
+      <tr><th>Text replacements</th><td>Not tested yet</td><td>Yes</td><td>Yes</td></tr>
+      <tr><th>Map models (<code>[Maps]</code>)</th><td>No</td><td>Yes</td><td>Yes</td></tr>
+      <tr><th>Arrival point (<code>[Arrivals]</code>)</th><td>No</td><td>Yes</td><td>No</td></tr>
+    </tbody>
+  </table>
+  <p class="note">You need Barrel Loader installed first: the zip for your game from the <a href="index.html#download">download</a>.</p>
+
+  <section id="install-mod">
+    <h2>Install a mod</h2>
+    <p>A mod zip made for Barrel Loader already has the <code>barrel</code> folder inside.</p>
+    <ol>
+      <li>Close the game.</li>
+      <li>Extract the zip into the game folder, the one with the game's exe and <code>dinput8.dll</code>.
+        Its files land where they belong:
+        <ul>
+          <li>a <strong>Barrel Mod</strong> is a folder in <code>barrel\mods\</code>, for example <code>barrel\mods\My Mod\</code>;</li>
+          <li>a <strong>Barrel Plugin</strong> is a <code>.dll</code> (or <code>.asi</code>) in <code>barrel\plugins\</code>, sometimes with its picture in <code>barrel\plugins\previews\</code>.</li>
+        </ul>
+      </li>
+      <li>Start the game and press <kbd>F10</kbd> (<kbd>Select</kbd> + <kbd>Start</kbd> on a controller).</li>
+    </ol>
+    <h3>Turn it on or off</h3>
+    <ul>
+      <li><strong>Barrel Mods:</strong> each one has its own switch under <em>Barrel Mods</em> in <kbd>F10</kbd>. A change counts the next
+        time the game loads that file, for example when you enter another area.</li>
+      <li><strong>Barrel Plugins:</strong> each one shows its own options in <kbd>F10</kbd>. Press <em>Save</em> to keep your changes for the next launch.</li>
+    </ul>
+    <h3>Uninstall</h3>
+    <p>Delete the mod's folder from <code>barrel\mods\</code>, or the plugin's <code>.dll</code> from <code>barrel\plugins\</code>.
+      The game is back the way it was.</p>
+    <h3>Two mods change the same file</h3>
+    <p>The one first in priority wins. <kbd>F10</kbd> shows each mod's priority. By default it is alphabetical by folder name;
+      to choose it, list the folders in <code>BarrelLoader.ini</code>, next to the exe:</p>
+    <pre><code>[BarrelMods]
+Order=My Mod, Another Mod</code></pre>
+  </section>
+
+  <section id="barrel-mod">
+    <h2>Make a Barrel Mod</h2>
+    <p>A Barrel Mod replaces game files: models, textures, maps, music, texts. It needs no code.</p>
+    <h3>1. Find the file's path</h3>
+    <p>Your folder copies the path the game uses inside its PAK files, which starts with <code>Data\</code>,
+      <code>Saves\</code>, <code>Event\</code> and so on. To see the exact paths the game asks for, add this to
+      <code>BarrelLoader.ini</code>, start the game and go where the file is used:</p>
+    <pre><code>[BarrelMods]
+LogLookups=1</code></pre>
+    <p>Every path the game looks for is written to <code>BarrelLoader.log</code>, next to the exe, once each. Set it back to
+      <code>0</code> when you are done.</p>
+    <h3>2. Copy that path into your mod</h3>
+    <pre><code>barrel\
+  mods\
+    My Mod\
+      Data\x64\Character\PC20A\...      your replacement files, same names as the game's
+      Text_EN\my texts.txt              optional: text replacements
+      mod.ini                           optional: maps
+      readme.txt                        optional: anything loose here is ignored by the game</code></pre>
+    <p>Only files inside a subfolder count. Files in the mod's own root are not used, so a readme or a picture there is safe.</p>
+    <h3>3. Texts (Firis and Lydie &amp; Suelle)</h3>
+    <p>Change single texts without touching the game's text tables. Make a <code>.txt</code> in a <code>Text_EN</code> folder
+      (or the folder of your game's language, as in <code>Saves\Text_XX</code>), with one text per line: the text's
+      number, a space, and the new text.</p>
+    <pre><code>4194336   Fast Forward</code></pre>
+    <p>The number is the text's <code>String_No</code> in <code>Saves\Text_XX\strCombineAll.xml</code>. Keep the same
+      <code>%d</code> and <code>%s</code> as the original. Lines starting with <code>;</code>, <code>#</code> or <code>//</code> are comments.
+      Event dialogue and text drawn in images can't be changed this way.</p>
+    <h3>4. Maps (Firis and Lydie &amp; Suelle)</h3>
+    <p>A <code>mod.ini</code> in the mod's root can give a map of the game another model folder from <code>Data\x64\Field</code>:</p>
+    <pre><code>[Maps]
+S07_M_FOREST_01=S07_M_FOREST_01</code></pre>
+    <p>The key is the map's name without <code>FIELDMAP_</code>. In Firis, <code>[Arrivals]</code> sets where Firis appears
+      when traveling to one of those maps: <code>MAP = x, y, z, degrees</code>, in meters.</p>
+    <h3>5. Test it</h3>
+    <ol>
+      <li>Start the game. <code>BarrelLoader.log</code> lists each Barrel Mod with how many files it has and, as the
+        game loads them, every file it takes from your mod.</li>
+      <li>Open <kbd>F10</kbd>: your mod is under <em>Barrel Mods</em>, with its number of files, texts and maps.</li>
+      <li>Go where the file is used. Turn the mod off in <kbd>F10</kbd> and load that place again to compare.</li>
+    </ol>
+  </section>
+
+  <section id="barrel-plugin">
+    <h2>Make a Barrel Plugin</h2>
+    <p>A Barrel Plugin changes how the game works. It is an x64 DLL, written in C++, in <code>barrel\plugins\</code>.</p>
+    <ol>
+      <li>Include <a href="https://github.com/kaizocontacto-ui/barrel-loader/blob/main/include/barrel.h"><code>barrel.h</code></a> and export
+        <code>BarrelPluginInit</code>. Barrel Loader calls it while the game starts.</li>
+      <li>With the API, your plugin knows which game is running, writes to <code>BarrelLoader.log</code> and adds its own
+        options to <kbd>F10</kbd>, saved in <code>BarrelLoader.ini</code>.</li>
+      <li>Find the game's code with byte patterns, never fixed addresses, and use a different pattern for each game.
+        If a pattern isn't found, turn that part off and say so in the log.</li>
+      <li>Optional: a picture at <code>barrel\plugins\previews\&lt;name&gt;.jpg</code> shows next to your options in <kbd>F10</kbd>.</li>
+    </ol>
+    <p>The plugins in <a href="https://github.com/kaizocontacto-ui/barrel-loader/tree/main/src/plugins">src/plugins</a> are working
+      examples, and the <a href="https://github.com/kaizocontacto-ui/barrel-loader#build-from-source">README</a> explains how to build them.
+      The <a href="ai-guide.md">AI guide</a> has the full API in one file, ready to give to an AI assistant.</p>
+    <details class="example">
+      <summary>A plugin with one option in <kbd>F10</kbd></summary>
+      <pre><code>#include &lt;windows.h&gt;
+#include &lt;atomic&gt;
+#include &lt;string&gt;
+#include "barrel.h"
+
+static std::atomic&lt;bool&gt; g_enabled{true};
+
+static void OnChange(int32_t value, void*) { g_enabled = value != 0; }
+
+extern "C" __declspec(dllexport) void BarrelPluginInit(const BarrelAPI* api) {
+  if (!BarrelHasGame(api)) return;  // an older Barrel Loader
+  api-&gt;Log("MyPlugin: running on %s", api-&gt;gameName);
+
+  // The value saved by the menu, in BarrelLoader.ini next to the exe.
+  const std::wstring ini = std::wstring(api-&gt;gameDir) + L"BarrelLoader.ini";
+  g_enabled = GetPrivateProfileIntW(L"MyPlugin", L"Enabled", 1, ini.c_str()) != 0;
+
+  BarrelOption o{};
+  o.size = sizeof(o);
+  o.type = BARREL_OPTION_BOOL;
+  o.plugin = "MyPlugin";
+  o.label = "Enabled";
+  o.section = L"MyPlugin";
+  o.key = L"Enabled";
+  o.value = g_enabled ? 1 : 0;
+  o.onChange = OnChange;
+  api-&gt;AddOption(&amp;o);
+  api-&gt;SetPluginDescription("MyPlugin", "What it does, in one or two short lines.");
+}</code></pre>
+    </details>
+  </section>
+
+  <section id="share">
+    <h2>Share it</h2>
+    <p>Zip the <code>barrel</code> folder itself, with only your mod inside, so whoever downloads it just extracts it into the
+      game folder:</p>
+    <pre><code>My Mod.zip
+  barrel\
+    mods\
+      My Mod\
+        Data\...</code></pre>
+    <pre><code>My Plugin.zip
+  barrel\
+    plugins\
+      MyPlugin.dll
+      previews\
+        MyPlugin.jpg</code></pre>
+    <p>Say which game and which game version it is for. Don't include game files you didn't change, the game's PAK files or
+      Barrel Loader itself.</p>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p><b>Barrel Loader</b> · MIT License · <a href="https://github.com/kaizocontacto-ui/barrel-loader">Source code</a></p>
+    <p class="fine">Fan project, not affiliated with or endorsed by KOEI TECMO or GUST.</p>
+  </div>
+</footer>
+
+</body>
+</html>

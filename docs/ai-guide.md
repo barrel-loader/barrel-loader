@@ -43,6 +43,9 @@ Always pick a Barrel Mod when replacing files is enough.
 
 ### Loose files
 
+Loose files are confirmed in Firis and Lydie & Suelle; in Sophie they are not
+tested yet.
+
 A Barrel Mod is a folder in `barrel\mods\` that copies the game's own paths.
 The game reads the mod's file instead of the one in its PAK files:
 

@@ -9,7 +9,7 @@ and **Controller**. The Fixes names come from the alpha versions Gust gave the
 three games.
 
 **[Browse every plugin](https://kaizocontacto-ui.github.io/barrel-loader/)** ·
-**[Download](https://github.com/kaizocontacto-ui/barrel-loader/releases/latest)**
+**[Download](https://github.com/kaizocontacto-ui/barrel-loader/releases/latest)** · **[Mod guide](https://kaizocontacto-ui.github.io/barrel-loader/guide.html)**
 
 ## Download
 
@@ -132,20 +132,11 @@ Mods that don't break the story.
 | Event Selector | Sophie, Firis, Lydie & Suelle | Mark any event as seen or not seen, or play it. Back up SAVEDATA first: it can break your story progress. |
 | Item Selector | Firis | Add any item to your basket, or to your container inside the atelier, with the quality and traits you want. The items stay if you save your game. |
 
-## Barrel Plugins and Barrel Mods
+## Make and install mods
 
-Barrel Loader is a single file, `dinput8.dll`. The game loads it when it
-starts, and it loads the rest from the `barrel` folder:
-
-| Name | Folder | What it is |
-|---|---|---|
-| Barrel Plugins | `barrel\plugins\` | `.dll` and `.asi` files that change how the game works |
-| Barrel Mods | `barrel\mods\<mod name>\` | Loose files the game reads instead of the ones in its PAK files, one folder per mod |
-
-A Barrel Mod mirrors the game's own paths, for example
-`barrel\mods\<mod name>\Data\x64\...`. Each mod can be turned on or off in
-the menu, and the PAK files are never changed: delete the folder and the game
-is back to normal.
+The **[mod guide](https://kaizocontacto-ui.github.io/barrel-loader/guide.html)**
+explains how to install a mod, make a Barrel Mod or a Barrel Plugin, and share
+it, without opening or repacking any PAK file.
 
 ## Build from source
 
@@ -163,17 +154,9 @@ the other mods in `build\bin\Release\barrel\plugins\`.
 
 ## Write a Barrel Plugin
 
-A Barrel Plugin is an x64 DLL that exports
-`extern "C" __declspec(dllexport) void BarrelPluginInit(const BarrelAPI* api);`.
-Barrel Loader calls it right after loading the DLL, once the game's code is
-ready to be scanned. The API, in [`include/barrel.h`](include/barrel.h), tells
-the plugin which game is running, writes to `BarrelLoader.log` and adds
-options to the menu. The Fixes in [`src/plugins/Fixes`](src/plugins/Fixes)
-are a complete example: they find the game's code with byte patterns, never
-fixed addresses, and a part that isn't found turns itself off and says so in
-the log.
-
-Using an AI assistant? Give it [`docs/ai-guide.md`](docs/ai-guide.md): one
+The API is in [`include/barrel.h`](include/barrel.h), and the
+[mod guide](https://kaizocontacto-ui.github.io/barrel-loader/guide.html#barrel-plugin)
+has a minimal example. Using an AI assistant? Give it [`docs/ai-guide.md`](docs/ai-guide.md): one
 file with Barrel Mods, Barrel Plugins, the API and the rules that keep a mod
 working.
 
