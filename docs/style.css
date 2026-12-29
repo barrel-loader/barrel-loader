@@ -88,7 +88,7 @@ code { border-bottom-width: 1px; }
 
 /* ── Download bands ──────────────────────────── */
 .download { padding-bottom: 0; }
-.intro, .download, .inside, .ultrawide, #install, .extras { scroll-margin-top: 56px; }
+.intro, .download, .inside, .ultrawide, #install, .extras, .make { scroll-margin-top: 56px; }
 .download > .wrap:first-child { margin-bottom: 22px; }
 .sub { color: var(--muted); margin-top: 8px; max-width: 760px; }
 
@@ -244,3 +244,14 @@ code { border-bottom-width: 1px; }
 
 .hero .logo { position: absolute; inset: 0; margin: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
 .hero .logo img { width: min(520px, 70vw); height: auto; filter: drop-shadow(0 2px 6px rgba(0,0,0,.75)) drop-shadow(0 0 18px rgba(0,0,0,.45)); }
+
+.make { background: var(--bg2); border-top: 1px solid var(--line); padding: 44px 0 52px; margin-top: 48px; }
+.make-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px 36px; margin-top: 22px; }
+.make h3 { font-size: 1.3rem; margin: 0; }
+.make .kind { color: var(--muted); margin: 4px 0 10px; }
+.make ol { margin: 0 0 12px; padding-left: 22px; }
+.make li { margin: 6px 0; line-height: 1.5; }
+.make .example { margin-top: 26px; }
+.make summary { cursor: pointer; font-weight: 700; }
+.make pre { overflow-x: auto; background: #1f2328; color: #e6edf3; border-radius: 8px; padding: 16px 18px; margin-top: 12px; font-size: 0.85rem; line-height: 1.5; }
+.make pre code { background: none; color: inherit; padding: 0; white-space: pre; display: block; border: 0; font-size: inherit; }

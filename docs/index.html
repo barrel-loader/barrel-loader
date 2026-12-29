@@ -16,6 +16,7 @@
     <nav aria-label="Sections">
       <a href="#download">Download</a>
       <a href="#inside">Plugins</a>
+      <a href="#make">Make mods</a>
       <a href="https://github.com/kaizocontacto-ui/barrel-loader">GitHub</a>
     </nav>
   </div>
@@ -143,6 +144,74 @@
       <h2 id="extras-title">More mods</h2>
       <p class="sub">Optional Barrel Plugins, one zip per game. Extract it next to the game's exe, like the main zip.</p>
       <div id="extras-groups"></div>
+    </div>
+  </section>
+
+  <section id="make" class="make" aria-labelledby="make-title">
+    <div class="wrap">
+      <h2 id="make-title">Make your own mods</h2>
+      <p class="sub">Barrel Loader loads anyone's mods. Everything above is an example of what it can do.</p>
+      <div class="make-cols">
+        <div>
+          <h3>Barrel Mods</h3>
+          <p class="kind">Replace game files. No code needed.</p>
+          <ol>
+            <li>Make a folder for your mod in <code>barrel\mods</code>.</li>
+            <li>Inside it, copy the game's own paths, for example
+              <code>barrel\mods\My Mod\Data\x64\...</code>, and put your files there.</li>
+            <li>The game reads them instead of the ones in its PAK files. Your mod shows up in
+              <kbd>F10</kbd>, where anyone can turn it on or off.</li>
+          </ol>
+          <p>Nothing gets repacked, so mods don't overwrite each other's PAK files, and deleting the folder
+            puts the game back the way it was.</p>
+        </div>
+        <div>
+          <h3>Barrel Plugins</h3>
+          <p class="kind">Change how the game works. C++.</p>
+          <ol>
+            <li>Build an x64 DLL and put it in <code>barrel\plugins</code>. <code>.asi</code> files load too.</li>
+            <li>Export <code>BarrelPluginInit</code>. Through <a href="https://github.com/kaizocontacto-ui/barrel-loader/blob/main/include/barrel.h"><code>barrel.h</code></a>
+              your plugin knows which game is running, writes to <code>BarrelLoader.log</code> and adds its
+              own options to <kbd>F10</kbd>.</li>
+            <li>Add a picture as <code>barrel\plugins\previews\&lt;name&gt;.jpg</code> and it appears next to
+              your options in <kbd>F10</kbd>.</li>
+          </ol>
+          <p>The Fixes and several of the More mods are in <a href="https://github.com/kaizocontacto-ui/barrel-loader/tree/main/src/plugins">src/plugins</a>
+            as examples, and the <a href="https://github.com/kaizocontacto-ui/barrel-loader#build-from-source">README</a> explains how to build them.</p>
+        </div>
+      </div>
+      <details class="example">
+        <summary>A plugin with one option in <kbd>F10</kbd></summary>
+        <pre><code>#include &lt;windows.h&gt;
+#include &lt;atomic&gt;
+#include &lt;string&gt;
+#include &quot;barrel.h&quot;
+
+static std::atomic&lt;bool&gt; g_enabled{true};
+
+static void OnChange(int32_t value, void*) { g_enabled = value != 0; }
+
+extern &quot;C&quot; __declspec(dllexport) void BarrelPluginInit(const BarrelAPI* api) {
+  if (!BarrelHasGame(api)) return;  // an older Barrel Loader
+  api-&gt;Log(&quot;MyPlugin: running on %s&quot;, api-&gt;gameName);
+
+  // The value saved by the menu, in BarrelLoader.ini next to the exe.
+  const std::wstring ini = std::wstring(api-&gt;gameDir) + L&quot;BarrelLoader.ini&quot;;
+  g_enabled = GetPrivateProfileIntW(L&quot;MyPlugin&quot;, L&quot;Enabled&quot;, 1, ini.c_str()) != 0;
+
+  BarrelOption o{};
+  o.size = sizeof(o);
+  o.type = BARREL_OPTION_BOOL;
+  o.plugin = &quot;MyPlugin&quot;;
+  o.label = &quot;Enabled&quot;;
+  o.section = L&quot;MyPlugin&quot;;
+  o.key = L&quot;Enabled&quot;;
+  o.value = g_enabled ? 1 : 0;
+  o.onChange = OnChange;
+  api-&gt;AddOption(&amp;o);
+  api-&gt;SetPluginDescription(&quot;MyPlugin&quot;, &quot;What it does, in one or two short lines.&quot;);
+}</code></pre>
+      </details>
     </div>
   </section>
 
