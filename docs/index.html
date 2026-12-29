@@ -3,110 +3,157 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Barrel Loader · Atelier Mysterious trilogy on PC</title>
-<meta name="description" content="Plugin and mod loader for Atelier Sophie DX, Atelier Firis DX and Atelier Lydie &amp; Suelle DX on PC, with the essential fixes for each game.">
-<link rel="icon" href="barrel.svg" type="image/svg+xml">
+<title>Barrel Loader · Mod loader for Atelier games on PC</title>
+<meta name="description" content="Mod loader for Atelier games on PC. Mods without repacking PAK files, everything in one folder, and an in-game menu to turn them on and off. Works with Atelier Sophie DX, Atelier Firis DX and Atelier Lydie &amp; Suelle DX.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<a class="skip" href="#plugins">Skip to the plugins</a>
+<a class="skip" href="#download">Skip to the download</a>
 
 <header class="top">
   <div class="top-in">
-    <a class="brand" href="#top" aria-label="Barrel Loader, back to the top">
-      <img src="barrel.svg" alt="" width="30" height="30">
-      <span>Barrel Loader</span>
-    </a>
+    <a class="brand" href="#top">Barrel Loader</a>
     <nav aria-label="Sections">
       <a href="#download">Download</a>
-      <a href="#plugins">Plugins</a>
+      <a href="#inside">Plugins</a>
       <a href="https://github.com/kaizocontacto-ui/barrel-loader">GitHub</a>
     </nav>
   </div>
 </header>
 
 <main id="top">
-  <section class="hero">
-    <div class="hero-in">
-      <p class="eyebrow">Atelier Mysterious trilogy · PC · Steam</p>
-      <h1>Barrel Loader</h1>
-      <p class="lede">Plugin and mod loader for <b>Atelier Sophie DX</b>, <b>Atelier Firis DX</b> and
-        <b>Atelier Lydie &amp; Suelle DX</b>. Each download comes with the essential fixes for its game, plus Graphics and Controller.</p>
-      <ul class="facts">
-        <li>The game's exe and PAK files are never changed</li>
-        <li>In-game menu on <kbd>F10</kbd> or <kbd>Select</kbd> + <kbd>Start</kbd></li>
-        <li>Keyboard, mouse and controller</li>
-      </ul>
-    </div>
-  </section>
+  <figure class="hero">
+    <img src="img/trilogy.jpg" width="1920" height="1080"
+      alt="Firis, Sophie, Lydie and Suelle in the artwork of the Atelier Mysterious trilogy">
+    <h1 class="logo"><img src="img/logo.png" width="960" height="539" alt="Barrel Loader"></h1>
+  </figure>
 
-  <section id="download" class="downloads" aria-labelledby="download-title">
-    <h2 id="download-title" class="visually-hidden">Download</h2>
-    <div class="dl-grid">
-      <article class="dl" data-game="sophie">
-        <p class="dl-game">Atelier Sophie DX</p>
-        <p class="dl-ver">Steam version 1.02</p>
-        <p class="dl-what">Barrel Loader + <a href="#plugin-sophie-fixes">Sophie Fixes</a>, <a href="#plugin-graphics">Graphics</a> and <a href="#plugin-controller">Controller</a></p>
-        <a class="button" href="https://github.com/kaizocontacto-ui/barrel-loader/releases/latest/download/BarrelLoader-AtelierSophieDX.zip">Download .zip</a>
-      </article>
-      <article class="dl" data-game="firis">
-        <p class="dl-game">Atelier Firis DX</p>
-        <p class="dl-ver">Steam version 1.02</p>
-        <p class="dl-what">Barrel Loader + <a href="#plugin-journey-fixes">Journey Fixes</a>, <a href="#plugin-graphics">Graphics</a> and <a href="#plugin-controller">Controller</a></p>
-        <a class="button" href="https://github.com/kaizocontacto-ui/barrel-loader/releases/latest/download/BarrelLoader-AtelierFirisDX.zip">Download .zip</a>
-      </article>
-      <article class="dl" data-game="lydie">
-        <p class="dl-game">Atelier Lydie &amp; Suelle DX</p>
-        <p class="dl-ver">Steam version 1.01</p>
-        <p class="dl-what">Barrel Loader + <a href="#plugin-gallery-fixes">Gallery Fixes</a>, <a href="#plugin-graphics">Graphics</a> and <a href="#plugin-controller">Controller</a></p>
-        <a class="button" href="https://github.com/kaizocontacto-ui/barrel-loader/releases/latest/download/BarrelLoader-AtelierLydieSuelleDX.zip">Download .zip</a>
-      </article>
-    </div>
-    <ol class="steps">
-      <li><b>Extract the zip</b> next to the game's exe. In Steam: right-click the game, then <i>Manage &gt; Browse local files</i>.</li>
-      <li><b>Start the game</b> as usual.</li>
-      <li><b>Press <kbd>F10</kbd></b>, or <kbd>Select</kbd> + <kbd>Start</kbd> on a controller, to open the menu.</li>
-    </ol>
-    <p class="uninstall">To uninstall, delete <code>dinput8.dll</code> and the <code>barrel</code> folder.
-      Source code, license and all releases are on <a href="https://github.com/kaizocontacto-ui/barrel-loader">GitHub</a>.</p>
-  </section>
-
-  <section id="plugins" class="plugins" aria-labelledby="plugins-title">
-    <div class="plugins-head">
-      <h2 id="plugins-title">Plugins</h2>
-      <p>Every Barrel Plugin for the trilogy, with its options in the F10 menu.
-        Only Barrel Loader, the Fixes, Graphics and Controller are in the download for now; the rest are marked
-        <span class="tag soon">Not released yet</span>.</p>
-    </div>
-
-    <div class="highlights" id="highlights" aria-label="Highlights"></div>
-
-    <div class="filters" role="group" aria-label="Filter the plugins">
-      <div class="seg" id="game-filter" role="group" aria-label="Game">
-        <button type="button" data-game="all" aria-pressed="true">All games</button>
-        <button type="button" data-game="sophie" aria-pressed="false">Sophie</button>
-        <button type="button" data-game="firis" aria-pressed="false">Firis</button>
-        <button type="button" data-game="lydie" aria-pressed="false">Lydie &amp; Suelle</button>
+  <section id="barrel-loader" class="intro wrap">
+    <p class="lede">A mod loader for Atelier games on PC. For now it works with the Atelier Mysterious trilogy
+      on Steam: <b>Atelier Sophie DX</b>, <b>Atelier Firis DX</b> and <b>Atelier Lydie &amp; Suelle DX</b>.</p>
+    <div class="points">
+      <div>
+        <h2>No PAK repacking</h2>
+        <p>No more unpacking and repacking PAK files to install a mod. A Barrel Mod is a folder of loose
+          files that the game reads instead of its own, and the PAK files and the exe stay untouched.</p>
       </div>
-      <div class="chips" id="cat-filter" role="group" aria-label="Category"></div>
-      <label class="search">
-        <span class="visually-hidden">Search plugins and options</span>
-        <input id="search" type="search" placeholder="Search plugins" autocomplete="off">
-      </label>
+      <div>
+        <h2>Everything in one folder</h2>
+        <p>Barrel Plugins go in <code>barrel\plugins</code>, and each Barrel Mod in its own folder inside
+          <code>barrel\mods</code>. Next to the exe, only <code>dinput8.dll</code> and its ini.</p>
+      </div>
+      <div>
+        <h2>Easy to turn on and off</h2>
+        <p><kbd>F10</kbd>, or <kbd>Select</kbd> + <kbd>Start</kbd> on a controller, opens a menu where you
+          turn each mod on or off and change every plugin's settings. Both shortcuts can be changed there.</p>
+      </div>
     </div>
-    <p class="count" id="count" aria-live="polite"></p>
-    <div class="grid" id="grid"></div>
-    <p class="empty" id="empty" hidden>Nothing matches. Try another game, category or word.</p>
   </section>
+
+  <section id="download" class="download" aria-labelledby="download-title">
+    <div class="wrap">
+      <h2 id="download-title">Download</h2>
+      <p class="sub">One zip per game. Each one has its own Barrel Loader, the fixes for its game, Graphics and Controller.</p>
+    </div>
+
+    <article class="band sophie" data-game="sophie">
+      <img class="band-art" src="img/band-sophie.jpg" width="2000" height="397" alt="Sophie, from the Atelier Sophie DX artwork">
+      <div class="band-text">
+        <h3>Atelier Sophie DX</h3>
+        <p class="ver">Steam · version 1.02</p>
+        <p class="what"><a href="#barrel-loader">Barrel Loader</a> + <a href="#plugin-sophie-fixes">Sophie Fixes</a>, <a href="#plugin-graphics">Graphics</a> and <a href="#plugin-controller">Controller</a></p>
+        <a class="button" href="https://github.com/kaizocontacto-ui/barrel-loader/releases/latest/download/BarrelLoader-AtelierSophieDX.zip">Download .zip</a>
+      </div>
+    </article>
+
+    <article class="band firis" data-game="firis">
+      <img class="band-art" src="img/band-firis.jpg" width="2000" height="292" alt="Firis, from the Atelier Firis DX artwork">
+      <div class="band-text">
+        <h3>Atelier Firis DX</h3>
+        <p class="ver">Steam · version 1.02</p>
+        <p class="what"><a href="#barrel-loader">Barrel Loader</a> + <a href="#plugin-journey-fixes">Journey Fixes</a>, <a href="#plugin-graphics">Graphics</a> and <a href="#plugin-controller">Controller</a></p>
+        <a class="button" href="https://github.com/kaizocontacto-ui/barrel-loader/releases/latest/download/BarrelLoader-AtelierFirisDX.zip">Download .zip</a>
+      </div>
+    </article>
+
+    <article class="band lydie" data-game="lydie">
+      <img class="band-art" src="img/band-lydie.jpg" width="2000" height="421" alt="Lydie and Suelle, from the Atelier Lydie &amp; Suelle DX artwork">
+      <div class="band-text">
+        <h3>Atelier Lydie &amp; Suelle DX</h3>
+        <p class="ver">Steam · version 1.01</p>
+        <p class="what"><a href="#barrel-loader">Barrel Loader</a> + <a href="#plugin-gallery-fixes">Gallery Fixes</a>, <a href="#plugin-graphics">Graphics</a> and <a href="#plugin-controller">Controller</a></p>
+        <a class="button" href="https://github.com/kaizocontacto-ui/barrel-loader/releases/latest/download/BarrelLoader-AtelierLydieSuelleDX.zip">Download .zip</a>
+      </div>
+    </article>
+  </section>
+
+  <section id="inside" class="inside" aria-labelledby="inside-title">
+    <div class="wrap">
+      <div class="inside-head">
+        <h2 id="inside-title">Inside the zip</h2>
+        <div class="zip-tabs" id="zip-game" role="group" aria-label="Game">
+          <button type="button" data-game="sophie" aria-pressed="true">Sophie</button>
+          <button type="button" data-game="firis" aria-pressed="false">Firis</button>
+          <button type="button" data-game="lydie" aria-pressed="false">Lydie &amp; Suelle</button>
+        </div>
+      </div>
+      <div class="grid inside-grid" id="inside-grid"></div>
+    </div>
+  </section>
+
+  <section id="ultrawide" class="ultrawide" aria-labelledby="ultrawide-title">
+    <div class="wrap">
+      <h2 id="ultrawide-title">Ultra widescreen support</h2>
+      <p class="sub">No glitches: everything is rescaled correctly, with no black bars, and the HUD can stay centered or go to the screen edges.</p>
+      <div class="uw-shots">
+        <img src="img/ultrawide/sophie.jpg" width="1904" height="480" loading="lazy" alt="Atelier Sophie DX in ultra widescreen">
+        <img src="img/ultrawide/firis.jpg" width="2000" height="504" loading="lazy" alt="Atelier Firis DX in ultra widescreen">
+        <img src="img/ultrawide/lydie.jpg" width="2000" height="504" loading="lazy" alt="Atelier Lydie &amp; Suelle DX in ultra widescreen">
+      </div>
+    </div>
+  </section>
+
+  <section id="install" aria-labelledby="install-title">
+    <div class="wrap install">
+      <h2 id="install-title">How to install</h2>
+      <ol class="steps">
+        <li>
+          <img src="img/install-1.png" width="503" height="355" loading="lazy"
+            alt="Steam library: right-click on the game, Manage, Browse local files">
+          <p>In Steam, right-click the game and choose <i>Manage &gt; Browse local files</i>.</p>
+        </li>
+        <li>
+          <img src="img/install-2.png" width="1024" height="554" loading="lazy"
+            alt="The zip open next to the game folder, with barrel, dinput8.dll and BarrelLoader.ini selected">
+          <p>Open the zip and drag everything into that folder.</p>
+        </li>
+        <li>
+          <img src="img/install-3.png" width="1016" height="487" loading="lazy"
+            alt="The game folder with the barrel folder and dinput8.dll next to the exe">
+          <p>The <code>barrel</code> folder and <code>dinput8.dll</code> end up next to the game's exe. Start the game as usual.</p>
+        </li>
+      </ol>
+      <p class="after">Each zip is for the version shown on its download, and the game shows its version at the
+        bottom right of the title screen. To uninstall, delete <code>dinput8.dll</code> and the <code>barrel</code> folder.</p>
+    </div>
+  </section>
+
+  <section id="extras" class="extras" aria-labelledby="extras-title">
+    <div class="wrap">
+      <h2 id="extras-title">More mods</h2>
+      <p class="sub">Optional Barrel Plugins, one zip per game. Extract it next to the game's exe, like the main zip.</p>
+      <div id="extras-groups"></div>
+    </div>
+  </section>
+
 </main>
 
 <footer class="foot">
-  <div class="foot-in">
-    <p><img src="barrel.svg" alt="" width="22" height="22"> <b>Barrel Loader</b> · MIT License ·
-      built with <a href="https://github.com/TsudaKageyu/minhook">MinHook</a> (BSD-2-Clause) ·
+  <div class="wrap">
+    <p><b>Barrel Loader</b> · MIT License · built with <a href="https://github.com/TsudaKageyu/minhook">MinHook</a> (BSD-2-Clause) ·
       <a href="https://github.com/kaizocontacto-ui/barrel-loader">Source code</a></p>
-    <p class="fine">Barrel Loader is a fan project. It is not affiliated with or endorsed by KOEI TECMO or GUST,
-      and it contains no game files.</p>
+    <p class="fine">Fan project, not affiliated with or endorsed by KOEI TECMO or GUST. The Atelier artwork,
+      logos and screenshots on this page belong to KOEI TECMO GAMES CO., LTD. The download contains no game files.</p>
   </div>
 </footer>
 

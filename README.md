@@ -95,13 +95,42 @@ change how the game plays. Each fix can be turned off in the menu.
 - **Painting map:** the painting map no longer shows streaks past its frame in
   English and Chinese. Always on.
 
-## More plugins
+## More mods
 
-The [plugin page](https://kaizocontacto-ui.github.io/barrel-loader/) shows
-every Barrel Plugin for the trilogy: graphics options, gathering balloons,
-event icons, fast travel, Suelle's guns, the twin who follows you and more.
-Only Barrel Loader, the Fixes, Graphics and Controller can be downloaded for now; the page marks the
-rest as not released yet.
+Optional Barrel Plugins, downloaded on their own: one zip per game, on the
+[releases page](https://github.com/kaizocontacto-ui/barrel-loader/releases/latest).
+Extract the zip next to the game's exe, like the main download.
+
+### Quality of life
+
+| Plugin | Games | What it does |
+|---|---|---|
+| Improvements | Sophie, Firis, Lydie & Suelle | Small conveniences for exploring, menus and maps, different in each game: what a gathering point can give, fast travel and event marks on the world map in Firis, and more. |
+| No Manual Link | Sophie, Firis, Lydie & Suelle | Removes Manual from the game's main menu. In the PC version, pressing it by mistake opens your default web browser on the KOEI TECMO website. |
+| Fast Loader | Sophie, Firis, Lydie & Suelle | Faster startup: skips the logos and the opening movie, and can load your last save on its own. |
+| Lydie & Suelle Time | Firis | Time works like in Atelier Lydie & Suelle: the clock runs in real time, the sun and the shadows move with it, and gathering is free. |
+| Alchemy Mastery | Firis | Each synthesis gives more mastery points: x2 at alchemy Lv 10, x5 at Lv 20, x10 at Lv 30 and x26 at Lv 50, where one synthesis masters a recipe. |
+| Broom Music | Firis | The broom music keeps playing for the whole ride instead of cutting out when you cross into another music zone. It can also be turned off. |
+| No Backpack | Firis | Firis without her giant backpack, like in the prologue. Cosmetic only. |
+
+### Lore-friendly
+
+Mods that don't break the story.
+
+| Plugin | Games | What it does |
+|---|---|---|
+| Suelle Gun | Lydie & Suelle | Suelle draws her guns in the field to break objects, provoke enemies from afar and defeat the weak ones without a battle. |
+| Twin Follow | Lydie & Suelle | The twin you are not playing walks behind you in the field, with her own walk and run animations. |
+| No LP | Firis | Walking, gathering and fighting cost no LP: no gauge and no tired warnings. |
+| Corneria Duplicates | Firis | Lets the Corneria doll in your atelier duplicate the items you synthesized, like in the rest of the trilogy. Copies are paid with Milk Points. |
+
+### Game-breaking / Dev
+
+| Plugin | Games | What it does |
+|---|---|---|
+| Map Selector | Sophie, Firis, Lydie & Suelle | Pick any map or area and travel there. Back up SAVEDATA first: jumping ahead of the story can break your progress. |
+| Event Selector | Sophie, Firis, Lydie & Suelle | Mark any event as seen or not seen, or play it. Back up SAVEDATA first: it can break your story progress. |
+| Item Selector | Firis | Add any item to your basket, or to your container inside the atelier, with the quality and traits you want. The items stay if you save your game. |
 
 ## Barrel Plugins and Barrel Mods
 
@@ -129,8 +158,8 @@ cmake -S . -B build -G "Visual Studio 17 2022" -A x64
 cmake --build build --config Release
 ```
 
-`dinput8.dll` ends up in `build\bin\Release\`, and the three Fixes in
-`build\bin\Release\barrel\plugins\`.
+`dinput8.dll` ends up in `build\bin\Release\`, and the three Fixes and
+the other mods in `build\bin\Release\barrel\plugins\`.
 
 ## Write a Barrel Plugin
 

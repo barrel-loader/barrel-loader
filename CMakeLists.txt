@@ -52,3 +52,16 @@ endfunction()
 # las partes que los Fixes necesitan.
 add_subdirectory(src/loader)
 add_subdirectory(src/plugins/Fixes)
+
+# Extras: plugins que se bajan aparte.
+add_subdirectory(src/plugins/FastLoader)
+add_subdirectory(src/plugins/LydieTime)
+add_subdirectory(src/plugins/MapSelector)
+add_subdirectory(src/plugins/EventSelector)
+add_subdirectory(src/plugins/ItemSelector)
+add_subdirectory(src/plugins/NoBackpack)
+add_subdirectory(src/plugins/NoLP)
+add_subdirectory(src/plugins/CorneriaDuplicates)
+add_subdirectory(src/plugins/NoManualLink)
+add_subdirectory(src/plugins/SuelleGun)
+add_subdirectory(src/plugins/TwinFollow)

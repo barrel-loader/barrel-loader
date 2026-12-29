@@ -195,6 +195,8 @@ std::string Lower(std::string s) {
 // espacio se quedan igual. Solo para dibujar: fotos, ini y opciones siguen con
 // el nombre de siempre.
 std::string Spaced(const std::string& s) {
+  // El reloj viene de Atelier Lydie & Suelle: el nombre lleva a las dos.
+  if (s == "LydieTime") return "Lydie & Suelle Time";
   if (s.find(' ') != std::string::npos) return s;
   std::string r;
   for (size_t i = 0; i < s.size(); ++i) {
@@ -1205,7 +1207,12 @@ void DrawMenu(const input::State& in) {
     help = g_note;
   } else if (cur.kind == kRowOption) {
     const auto& o = options::All()[cur.index];
-    help = o.help;
+    // Si el panel de la derecha ya trae el texto de la opción (su descripción,
+    // o su ayuda junto a su foto propia), abajo no se repite.
+    const bool inPanel = !options::OptionDescription(cur.index).empty() ||
+        (!o.help.empty() && g_mod >= 0 && g_mod < static_cast<int>(mods.size()) &&
+         PreviewForOption(mods[g_mod], o.label) >= 0);
+    if (!inPanel) help = o.help;
     if (o.flags & BARREL_OPTION_RESTART) help += help.empty() ? "Applies after restarting the game." : " (restart)";
   } else if (cur.kind == kRowPage) {
     help = g_pages[cur.index].help;

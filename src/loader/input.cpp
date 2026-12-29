@@ -9,7 +9,10 @@
 #include <MinHook.h>
 
 #include <atomic>
+#include <cstddef>
 #include <cstdlib>
+#include <cstring>
+#include <initializer_list>
 #include <mutex>
 #include <string>
 
@@ -95,6 +98,69 @@ DWORD WINAPI MouseThread(LPVOID) {
 WNDPROC g_prevProc = nullptr;
 HWND g_hwnd = nullptr;
 
+// --- Regreso a la ventana ---
+// En ventana, el juego suelta el ratón al perder el foco (se ve el cursor de
+// Windows y el ratón no mueve ni elige nada) y solo lo vuelve a tomar con un
+// WM_LBUTTONDOWN en su WndProc; en pantalla completa lo toma al activarse. Ese
+// clic también lo leen los menús (por DirectInput) y elegía lo resaltado. Aquí:
+//   - Al regresar, con el puntero dentro de la ventana, se le manda a su WndProc
+//     ese WM_LBUTTONDOWN (solo el mensaje: DirectInput no ve ningún botón). Si el
+//     puntero está fuera (barra de tareas, título), se manda en cuanto entra.
+//   - El clic con que se regresa a la ventana no llega al juego ni al menú F10:
+//     sus mensajes se tiran y DirectInput ve los botones sueltos hasta soltarlo.
+std::atomic<bool> g_needGrab{false};  // perdió el foco y el juego no ha vuelto a tomar el ratón
+std::atomic<bool> g_swallow{false};
+std::atomic<ULONGLONG> g_swallowAt{0};
+bool g_sizeMove = false;  // hilo de la ventana
+UINT g_msgGrab = 0;
+std::atomic<void*> g_mouseDev{nullptr};  // el ratón de DirectInput del juego
+
+bool MouseButtonsDown() {
+  for (int vk : {VK_LBUTTON, VK_RBUTTON, VK_MBUTTON, VK_XBUTTON1, VK_XBUTTON2})
+    if (GetAsyncKeyState(vk) & 0x8000) return true;
+  return false;
+}
+// true mientras siga apretado el clic del regreso (y 300 ms, por si su mensaje llega después).
+bool Swallowing() {
+  if (!g_swallow.load(std::memory_order_relaxed)) return false;
+  if (MouseButtonsDown() || GetTickCount64() - g_swallowAt.load() < 300) return true;
+  if (g_swallow.exchange(false)) log::Write("regreso: clic del regreso soltado");
+  return false;
+}
+bool IsButtonMsg(UINT m) {
+  return (m >= WM_LBUTTONDOWN && m <= WM_MBUTTONDBLCLK) || (m >= WM_XBUTTONDOWN && m <= WM_XBUTTONDBLCLK);
+}
+bool WinCursorShown() {
+  CURSORINFO ci{sizeof ci};
+  return GetCursorInfo(&ci) && (ci.flags & CURSOR_SHOWING);
+}
+void TryGrab(HWND h) {
+  if (!g_needGrab.load() || g_sizeMove || GetForegroundWindow() != h || IsIconic(h)) return;
+  POINT p{};
+  RECT rc{};
+  if (!GetCursorPos(&p) || !ScreenToClient(h, &p) || !GetClientRect(h, &rc) || !PtInRect(&rc, p)) return;
+  g_needGrab = false;
+  const bool before = WinCursorShown();
+  CallWindowProcA(g_prevProc, h, WM_LBUTTONDOWN, 0, MAKELPARAM(p.x, p.y));
+  RECT clip{};
+  GetClipCursor(&clip);
+  log::Write("regreso: clic de aviso al WndProc del juego; cursor de Windows %s -> %s, ClipCursor %ldx%ld",
+             before ? "visible" : "escondido", WinCursorShown() ? "visible" : "escondido", clip.right - clip.left,
+             clip.bottom - clip.top);
+}
+void DropMouseButtons(DWORD cb, LPDIDEVICEOBJECTDATA data, DWORD* n) {
+  if (!data || !n || cb < sizeof(DIDEVICEOBJECTDATA)) return;
+  auto* b = reinterpret_cast<uint8_t*>(data);
+  DWORD k = 0;
+  for (DWORD i = 0; i < *n; ++i) {
+    const auto* e = reinterpret_cast<const DIDEVICEOBJECTDATA*>(b + i * cb);
+    if (e->dwOfs >= DIMOFS_BUTTON0 && e->dwOfs <= DIMOFS_BUTTON7) continue;
+    if (k != i) memmove(b + k * cb, e, cb);
+    ++k;
+  }
+  *n = k;
+}
+
 using XInputGetState_t = DWORD(WINAPI*)(DWORD, XINPUT_STATE*);
 XInputGetState_t oXInputGetState = nullptr;
 XInputGetState_t oXInputGetStateEx = nullptr;  // ordinal 100 (con el botón Guide)
@@ -154,7 +220,13 @@ void FilterPad(DWORD pad, DWORD r, void* s) {
 void FilterState(HRESULT hr, DWORD cb, void* data) {
   // Los ejes de un mando DirectInput en reposo no son 0, pero el juego solo
   // usa teclado (256) y ratón (DIMOUSESTATE/2) por DirectInput.
-  if (SUCCEEDED(hr) && data && g_block.load(std::memory_order_relaxed)) ZeroMemory(data, cb);
+  if (!SUCCEEDED(hr) || !data) return;
+  if (g_block.load(std::memory_order_relaxed)) {
+    ZeroMemory(data, cb);
+  } else if ((cb == sizeof(DIMOUSESTATE) || cb == sizeof(DIMOUSESTATE2)) && Swallowing()) {
+    constexpr DWORD at = offsetof(DIMOUSESTATE, rgbButtons);
+    ZeroMemory(static_cast<uint8_t*>(data) + at, cb - at);
+  }
 }
 void FilterData(HRESULT hr, DWORD* inOut) {
   if (SUCCEEDED(hr) && inOut && g_block.load(std::memory_order_relaxed)) *inOut = 0;
@@ -177,6 +249,7 @@ DWORD WINAPI HkXInputGetStateEx(DWORD i, XINPUT_STATE* s) {
 
 HRESULT STDMETHODCALLTYPE HkGetDeviceState(IDirectInputDevice8A* self, DWORD cb, LPVOID data) {
   const HRESULT hr = oGetDeviceState(self, cb, data);
+  if (cb == sizeof(DIMOUSESTATE) || cb == sizeof(DIMOUSESTATE2)) g_mouseDev.store(self, std::memory_order_relaxed);
   FilterState(hr, cb, data);
   return hr;
 }
@@ -185,10 +258,42 @@ HRESULT STDMETHODCALLTYPE HkGetDeviceData(IDirectInputDevice8A* self, DWORD cb, 
                                           LPDWORD inOut, DWORD flags) {
   const HRESULT hr = oGetDeviceData(self, cb, data, inOut, flags);
   FilterData(hr, inOut);
+  if (SUCCEEDED(hr) && self == g_mouseDev.load(std::memory_order_relaxed) && Swallowing())
+    DropMouseButtons(cb, data, inOut);
   return hr;
 }
 
 LRESULT CALLBACK WndProc(HWND h, UINT m, WPARAM w, LPARAM l) {
+  if (m == g_msgGrab && g_msgGrab) {
+    TryGrab(h);
+    return 0;
+  }
+  switch (m) {
+    case WM_ACTIVATE:
+      if (LOWORD(w) == WA_INACTIVE) {
+        if (!g_needGrab.exchange(true)) log::Write("regreso: la ventana perdió el foco");
+      } else {
+        if (LOWORD(w) == WA_CLICKACTIVE) {
+          g_swallowAt.store(GetTickCount64());
+          g_swallow.store(true);
+        }
+        if (g_needGrab.load()) {
+          log::Write("regreso: ventana activa otra vez (%s)", LOWORD(w) == WA_CLICKACTIVE ? "con clic" : "sin clic");
+          PostMessageW(h, g_msgGrab, 0, 0);  // cuando ya esté al frente y restaurada
+        }
+      }
+      break;
+    case WM_ENTERSIZEMOVE:
+      g_sizeMove = true;
+      break;
+    case WM_EXITSIZEMOVE:
+      g_sizeMove = false;
+      break;
+    case WM_MOUSEMOVE:
+      if (g_needGrab.load(std::memory_order_relaxed)) TryGrab(h);
+      break;
+  }
+  if (IsButtonMsg(m) && Swallowing()) return 0;
   if (m == WM_SETCURSOR && LOWORD(l) == HTCLIENT && CursorHidden()) {
     SetCursor(nullptr);
     return TRUE;
@@ -301,6 +406,7 @@ void AttachWindow(HWND hwnd) {
   if (!hwnd || g_hwnd == hwnd) return;
   g_hwnd = hwnd;
   g_cursorHwnd.store(hwnd);
+  g_msgGrab = RegisterWindowMessageW(L"BarrelLoader.Input.Grab");
   g_prevProc = reinterpret_cast<WNDPROC>(
       SetWindowLongPtrA(hwnd, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(&WndProc)));
   log::Write("menú: ventana del juego %p subclaseada", static_cast<void*>(hwnd));
@@ -318,15 +424,16 @@ static uint32_t ReadButtons(HWND hwnd) {
   if (Fg(hwnd)) {
     auto k = [](int vk) { return KeyDown(vk); };
     const bool t = g_textMode;  // las letras escriben
+    const bool sw = Swallowing();  // el clic con que se regresó a la ventana no cuenta
     if (k(VK_UP) || (!t && k('W'))) b |= kUp;
     if (k(VK_DOWN) || (!t && k('S'))) b |= kDown;
     if (k(VK_LEFT) || (!t && k('A'))) b |= kLeft;
     if (k(VK_RIGHT) || (!t && k('D'))) b |= kRight;
     if (k(VK_RETURN) || (!t && k(VK_SPACE))) b |= kAccept;
-    if (k(VK_ESCAPE) || (!t && k(VK_BACK)) || k(VK_RBUTTON)) b |= kBack;
+    if (k(VK_ESCAPE) || (!t && k(VK_BACK)) || (!sw && k(VK_RBUTTON))) b |= kBack;
     if ((!t && k('Q')) || k(VK_PRIOR)) b |= kPrevPage;
     if ((!t && k('E')) || k(VK_NEXT)) b |= kNextPage;
-    if (k(VK_LBUTTON)) b |= kClick;
+    if (!sw && k(VK_LBUTTON)) b |= kClick;
   }
   if (g_readPad) {
     for (DWORD i = 0; i < 4; ++i) {
