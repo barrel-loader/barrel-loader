@@ -92,7 +92,7 @@
   // ── Extras: one zip per game; the picture follows the game you point at ──
   const ZIPS = { sophie: "AtelierSophieDX", firis: "AtelierFirisDX", lydie: "AtelierLydieSuelleDX" };
   const SHORT = { sophie: "Sophie", firis: "Firis", lydie: "Lydie & Suelle" };
-  const RELEASES = "https://github.com/kaizocontacto-ui/barrel-loader/releases/latest/download/";
+  const RELEASES = "https://github.com/kaizocontacto-ui/barrel-loader/releases/download/more-mods/";
   function extraCard(p) {
       const card = el("article", "card");
       card.id = "plugin-" + p.id;

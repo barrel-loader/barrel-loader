@@ -98,7 +98,7 @@ change how the game plays. Each fix can be turned off in the menu.
 ## More mods
 
 Optional Barrel Plugins, downloaded on their own: one zip per game, on the
-[releases page](https://github.com/kaizocontacto-ui/barrel-loader/releases/latest).
+[More mods release](https://github.com/kaizocontacto-ui/barrel-loader/releases/tag/more-mods).
 Extract the zip next to the game's exe, like the main download.
 
 ### Quality of life
