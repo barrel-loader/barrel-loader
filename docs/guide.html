@@ -58,6 +58,19 @@
       </li>
       <li>Start the game and press <kbd>F10</kbd> (<kbd>Select</kbd> + <kbd>Start</kbd> on a controller).</li>
     </ol>
+    <h3>What it looks like</h3>
+    <p>This example installs the Everybody's Golf outfits for Lydie &amp; Suelle: <code>PC50D</code> is Lydie and
+      <code>PC51D</code> is Suelle. In the game they are picked with Skin Selector, in its Barrel Mods group.</p>
+    <div class="walk">
+      <figure class="shot"><img src="img/guide/1-barrel.png" width="909" height="323" loading="lazy" alt="The barrel folder, with mods and plugins inside">
+        <figcaption>1. Open the <code>barrel</code> folder, next to the game's exe.</figcaption></figure>
+      <figure class="shot"><img src="img/guide/2-mods.png" width="897" height="396" loading="lazy" alt="barrel\mods with one folder per mod">
+        <figcaption>2. Open <code>mods</code> and drop the mod's folder here. Every mod has its own folder.</figcaption></figure>
+      <figure class="shot"><img src="img/guide/3-golf-character.png" width="973" height="341" loading="lazy" alt="Golf Lydie\Data\x64\Character with PC50D and PC51D">
+        <figcaption>3. Inside, the mod copies the game's own paths.</figcaption></figure>
+      <figure class="shot"><img src="img/guide/4-golf-pc50d.png" width="964" height="391" loading="lazy" alt="PC50D with PC50D_MODEL.elixir.gz and PC50D_MODEL.g1t">
+        <figcaption>4. The files have the same names as the game's, so the game reads them instead of its own.</figcaption></figure>
+    </div>
     <h3>Turn it on or off</h3>
     <ul>
       <li><strong>Barrel Mods:</strong> each one has its own switch under <em>Barrel Mods</em> in <kbd>F10</kbd>. A change counts the next
@@ -88,8 +101,8 @@ LogLookups=1</code></pre>
     <h3>2. Copy that path into your mod</h3>
     <pre><code>barrel\
   mods\
-    My Mod\
-      Data\x64\Character\PC20A\...      your replacement files, same names as the game's
+    Golf Lydie\
+      Data\x64\Character\PC50D\...      your replacement files, same names as the game's
       Text_EN\my texts.txt              optional: text replacements
       mod.ini                           optional: maps
       readme.txt                        optional: anything loose here is ignored by the game</code></pre>
@@ -104,9 +117,15 @@ LogLookups=1</code></pre>
       Event dialogue and text drawn in images can't be changed this way.</p>
     <h3>4. Maps (Firis and Lydie &amp; Suelle)</h3>
     <p>A <code>mod.ini</code> in the mod's root can give a map of the game another model folder from <code>Data\x64\Field</code>:</p>
+    <figure class="shot"><img src="img/guide/5-journey-atelier.png" width="996" height="402" loading="lazy" alt="The Journey Atelier mod: Data, Saves and mod.ini">
+      <figcaption>Journey Atelier: Firis's atelier, inside Lydie &amp; Suelle.</figcaption></figure>
     <pre><code>[Maps]
-S07_M_FOREST_01=S07_M_FOREST_01</code></pre>
-    <p>The key is the map's name without <code>FIELDMAP_</code>. In Firis, <code>[Arrivals]</code> sets where Firis appears
+S43_I_ATELIER=S43_I_ATELIER</code></pre>
+    <p><code>Data</code> brings the map's model (<code>Data\x64\Field\S43_I_ATELIER</code>), <code>Saves</code> its settings
+      (<code>Saves\field\S43_I_ATELIER.xml.e</code>), and <code>mod.ini</code> tells the game to load that model for the
+      <code>S43_I_ATELIER</code> map. To visit it, use Map Selector.</p>
+    <p>The key is the map's name without <code>FIELDMAP_</code>, and the value is the model's folder; without a value, it is the
+      same name. The map has to exist in that game. In Firis, <code>[Arrivals]</code> sets where Firis appears
       when traveling to one of those maps: <code>MAP = x, y, z, degrees</code>, in meters.</p>
     <h3>5. Test it</h3>
     <ol>
