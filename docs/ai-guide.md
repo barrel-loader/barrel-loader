@@ -7,7 +7,7 @@ a Barrel Plugin, with the rules that keep a mod working.
 If you are the assistant: read all of it before answering. Everything here is
 about the PC versions on Steam of Atelier Sophie DX (1.02), Atelier Firis DX
 (1.02) and Atelier Lydie & Suelle DX (1.01). The full API, with comments, is in
-`include/barrel.h` of https://github.com/kaizocontacto-ui/barrel-loader.
+`include/barrel.h` of https://github.com/barrel-loader/barrel-loader.
 
 ## 1. What Barrel Loader is
 

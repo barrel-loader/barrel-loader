@@ -16,7 +16,7 @@
       <a href="index.html#download">Download</a>
       <a href="index.html#inside">Plugins</a>
       <a href="guide.html" aria-current="page">Make mods</a>
-      <a href="https://github.com/kaizocontacto-ui/barrel-loader">GitHub</a>
+      <a href="https://github.com/barrel-loader/barrel-loader">GitHub</a>
     </nav>
   </div>
 </header>
@@ -140,7 +140,7 @@ S43_I_ATELIER=S43_I_ATELIER</code></pre>
     <h2>Make a Barrel Plugin</h2>
     <p>A Barrel Plugin changes how the game works. It is an x64 DLL, written in C++, in <code>barrel\plugins\</code>.</p>
     <ol>
-      <li>Include <a href="https://github.com/kaizocontacto-ui/barrel-loader/blob/main/include/barrel.h"><code>barrel.h</code></a> and export
+      <li>Include <a href="https://github.com/barrel-loader/barrel-loader/blob/main/include/barrel.h"><code>barrel.h</code></a> and export
         <code>BarrelPluginInit</code>. Barrel Loader calls it while the game starts.</li>
       <li>With the API, your plugin knows which game is running, writes to <code>BarrelLoader.log</code> and adds its own
         options to <kbd>F10</kbd>, saved in <code>BarrelLoader.ini</code>.</li>
@@ -148,8 +148,8 @@ S43_I_ATELIER=S43_I_ATELIER</code></pre>
         If a pattern isn't found, turn that part off and say so in the log.</li>
       <li>Optional: a picture at <code>barrel\plugins\previews\&lt;name&gt;.jpg</code> shows next to your options in <kbd>F10</kbd>.</li>
     </ol>
-    <p>The plugins in <a href="https://github.com/kaizocontacto-ui/barrel-loader/tree/main/src/plugins">src/plugins</a> are working
-      examples, and the <a href="https://github.com/kaizocontacto-ui/barrel-loader#build-from-source">README</a> explains how to build them.
+    <p>The plugins in <a href="https://github.com/barrel-loader/barrel-loader/tree/main/src/plugins">src/plugins</a> are working
+      examples, and the <a href="https://github.com/barrel-loader/barrel-loader#build-from-source">README</a> explains how to build them.
       </p>
     <p class="ai">Using an AI assistant? Give it <a href="ai-guide.md">this guide</a>: it explains Barrel Mods,
       Barrel Plugins, the API and the rules that keep a mod working.</p>
@@ -209,7 +209,7 @@ extern "C" __declspec(dllexport) void BarrelPluginInit(const BarrelAPI* api) {
 
 <footer class="foot">
   <div class="wrap">
-    <p><b>Barrel Loader</b> · MIT License · <a href="https://github.com/kaizocontacto-ui/barrel-loader">Source code</a></p>
+    <p><b>Barrel Loader</b> · MIT License · <a href="https://github.com/barrel-loader/barrel-loader">Source code</a></p>
     <p class="fine">Fan project, not affiliated with or endorsed by KOEI TECMO or GUST.</p>
   </div>
 </footer>

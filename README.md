@@ -8,8 +8,8 @@ Each download comes with the essential fixes for its game
 and **Controller**. The Fixes names come from the alpha versions Gust gave the
 three games.
 
-**[Browse every plugin](https://kaizocontacto-ui.github.io/barrel-loader/)** ·
-**[Download](https://github.com/kaizocontacto-ui/barrel-loader/releases/latest)** · **[Make mods](https://kaizocontacto-ui.github.io/barrel-loader/guide.html)**
+**[Browse every plugin](https://barrel-loader.github.io/barrel-loader/)** ·
+**[Download](https://github.com/barrel-loader/barrel-loader/releases/latest)** · **[Make mods](https://barrel-loader.github.io/barrel-loader/guide.html)**
 
 ## Download
 
@@ -19,7 +19,7 @@ three games.
 | Atelier Firis DX | 1.02 | `BarrelLoader-AtelierFirisDX.zip` (Barrel Loader + Journey Fixes, Graphics and Controller) |
 | Atelier Lydie & Suelle DX | 1.01 | `BarrelLoader-AtelierLydieSuelleDX.zip` (Barrel Loader + Gallery Fixes, Graphics and Controller) |
 
-All three are on the [Releases](https://github.com/kaizocontacto-ui/barrel-loader/releases/latest) page.
+All three are on the [Releases](https://github.com/barrel-loader/barrel-loader/releases/latest) page.
 
 ## Install
 
@@ -98,7 +98,7 @@ change how the game plays. Each fix can be turned off in the menu.
 ## More mods
 
 Optional Barrel Plugins, downloaded on their own: one zip per game, on the
-[More mods release](https://github.com/kaizocontacto-ui/barrel-loader/releases/tag/more-mods).
+[More mods release](https://github.com/barrel-loader/barrel-loader/releases/tag/more-mods).
 Extract the zip next to the game's exe, like the main download.
 
 ### Quality of life
@@ -134,7 +134,7 @@ Mods that don't break the story.
 
 ## Make and install mods
 
-The **[Make mods](https://kaizocontacto-ui.github.io/barrel-loader/guide.html)** page
+The **[Make mods](https://barrel-loader.github.io/barrel-loader/guide.html)** page
 explains how to install a mod, make a Barrel Mod or a Barrel Plugin, and share
 it, without opening or repacking any PAK file.
 
@@ -155,7 +155,7 @@ the other mods in `build\bin\Release\barrel\plugins\`.
 ## Write a Barrel Plugin
 
 The API is in [`include/barrel.h`](include/barrel.h), and the
-[Make mods](https://kaizocontacto-ui.github.io/barrel-loader/guide.html#barrel-plugin) page
+[Make mods](https://barrel-loader.github.io/barrel-loader/guide.html#barrel-plugin) page
 has a minimal example. Using an AI assistant? Give it [`docs/ai-guide.md`](docs/ai-guide.md): one
 file with Barrel Mods, Barrel Plugins, the API and the rules that keep a mod
 working.
