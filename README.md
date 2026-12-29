@@ -112,6 +112,7 @@ Extract the zip next to the game's exe, like the main download.
 | Alchemy Mastery | Firis | Each synthesis gives more mastery points: x2 at alchemy Lv 10, x5 at Lv 20, x10 at Lv 30 and x26 at Lv 50, where one synthesis masters a recipe. |
 | Broom Music | Firis | The broom music keeps playing for the whole ride instead of cutting out when you cross into another music zone. It can also be turned off. |
 | No Backpack | Firis | Firis without her giant backpack, like in the prologue. Cosmetic only. |
+| No LP | Firis | Walking, gathering and fighting cost no LP: no gauge and no tired warnings. |
 
 ### Lore-friendly
 
@@ -121,7 +122,6 @@ Mods that don't break the story.
 |---|---|---|
 | Suelle Gun | Lydie & Suelle | Suelle draws her guns in the field to break objects, provoke enemies from afar and defeat the weak ones without a battle. |
 | Twin Follow | Lydie & Suelle | The twin you are not playing walks behind you in the field, with her own walk and run animations. |
-| No LP | Firis | Walking, gathering and fighting cost no LP: no gauge and no tired warnings. |
 | Corneria Duplicates | Firis | Lets the Corneria doll in your atelier duplicate the items you synthesized, like in the rest of the trilogy. Copies are paid with Milk Points. |
 
 ### Game-breaking / Dev

@@ -233,7 +233,7 @@ window.BARREL_DATA = {
    "games": [
     "firis"
    ],
-   "category": "lore",
+   "category": "qol",
    "description": "Walking, gathering and fighting cost no LP: no gauge and no tired warnings."
   },
   {
