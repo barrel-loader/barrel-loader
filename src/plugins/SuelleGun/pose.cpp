@@ -6,7 +6,10 @@
 namespace sg::pose {
 namespace {
 
-constexpr int kSkeleton = 1, kHips = 2, kSpine = 9, kChest = 10;
+constexpr int kSkeleton = 1, kHips = 2, kThighL = 3, kThighR = 4, kSpine = 9, kChest = 10;
+// Lo más que se tuerce entre la cadera y el pecho, y lo más que giran los muslos
+// por su cuenta (radianes).
+constexpr float kTwist = 1.05f, kSplay = 0.8f;
 
 struct Quat {
   float x, y, z, w;
@@ -39,6 +42,10 @@ Mat Lean(float pitch) {  // su frente (+z) hacia arriba (+y)
   const float c = std::cos(pitch), s = std::sin(pitch);
   return {{{1, 0, 0, 0}, {0, c, -s, 0}, {0, s, c, 0}, {0, 0, 0, 1}}};
 }
+
+// Hacia dónde ve un hueso del tronco: en todos sus trajes, su frente es su eje y.
+float Front(const Mat& a) { return std::atan2(a.m[1][0], a.m[1][2]); }
+float Wrap(float a) { return std::remainder(a, 6.2831853f); }
 
 // El giro `r` con el lugar del renglón `at` de `p`, pasado por `parent`.
 Mat At(Mat r, const Mat& p, const Mat& parent) {
@@ -112,16 +119,28 @@ bool KnownSkeleton(const int* parent, int count) {
 Mat Apply(Mat* local, const Mat* walk, const int* parent, int count, const Mix& mix) {
   const Mat hips = Mul(local[kHips], local[kSkeleton]);
   const Mat spine = Mul(local[kSpine], hips), chest = Mul(local[kChest], spine);
-  if (walk && mix.legs > 0) {
-    local[kSkeleton] = Blend(local[kSkeleton], Mul(walk[kSkeleton], Turn(mix.legYaw)), mix.legs);
+  const bool walks = walk && mix.legs > 0;
+  const float front = Front(chest);  // al apuntar se pone de lado: 88 grados a su izquierda
+  if (walks) {
+    const float turn = std::clamp(mix.legYaw, front - kTwist, front + kTwist);
+    const Mat splay = Turn(std::clamp(mix.legYaw - turn, -kSplay, kSplay));
+    const Mat walkHips = Mul(walk[kHips], walk[kSkeleton]);
+    local[kSkeleton] = Blend(local[kSkeleton], Mul(walk[kSkeleton], Turn(turn)), mix.legs);
     local[kHips] = Blend(local[kHips], walk[kHips], mix.legs);
-    for (int i = kHips + 1; i < count; ++i)
-      if (i != kSpine && Lower(parent, i)) local[i] = Blend(local[i], walk[i], mix.legs);
+    for (int i = kHips + 1; i < count; ++i) {
+      if (i == kSpine || !Lower(parent, i)) continue;
+      Mat leg = walk[i];
+      if (i == kThighL || i == kThighR) leg = Mul(At(Mul(Mul(leg, walkHips), splay), leg, walkHips), Inverse(walkHips));
+      local[i] = Blend(local[i], leg, mix.legs);
+    }
   }
-  // El torso sigue viendo a donde veía, más lo que se incline; solo cambia de
-  // lugar con la cadera.
+  // El pecho sigue viendo a donde veía, más lo que se incline; solo cambia de lugar
+  // con la cadera. La columna queda a la mitad entre los dos, para que la cintura no
+  // se tuerza toda en un punto.
   const Mat newHips = Mul(local[kHips], local[kSkeleton]);
-  const Mat newSpine = At(Mul(spine, Lean(mix.pitch * 0.5f)), local[kSpine], newHips);
+  const float hipsAt = Front(newHips);
+  const float ease = walks ? Wrap(hipsAt + Wrap(front - hipsAt) * 0.5f - Front(spine)) * mix.legs : 0;
+  const Mat newSpine = At(Mul(Mul(spine, Turn(ease)), Lean(mix.pitch * 0.5f)), local[kSpine], newHips);
   const Mat newChest = At(Mul(chest, Lean(mix.pitch)), local[kChest], newSpine);
   local[kSpine] = Mul(newSpine, Inverse(newHips));
   local[kChest] = Mul(newChest, Inverse(newSpine));

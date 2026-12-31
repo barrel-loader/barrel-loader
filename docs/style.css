@@ -181,6 +181,8 @@ code { border-bottom-width: 1px; }
   background: var(--bg2);
 }
 .card h3, .card h4 { font-size: 1.15rem; font-weight: 700; }
+.v { color: var(--muted); font-size: 0.8rem; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.band .v { color: var(--ink); opacity: 0.7; }
 .desc { font-size: 0.95rem; }
 .extra { font-size: 0.9rem; color: var(--muted); }
 
@@ -236,6 +238,16 @@ code { border-bottom-width: 1px; }
 .feats li { position: relative; padding-left: 14px; margin: 3px 0; line-height: 1.45; }
 .feats li::before { content: ""; position: absolute; left: 0; top: 0.62em; width: 5px; height: 5px; border-radius: 50%; background: var(--muted); }
 .feats strong { font-weight: 700; color: var(--ink); }
+.more { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 10px; }
+.more summary { cursor: pointer; list-style: none; color: var(--link); font-weight: 650; font-size: 0.92rem; display: flex; align-items: center; gap: 8px; }
+.more summary::-webkit-details-marker { display: none; }
+.more summary::before { content: ""; width: 6px; height: 6px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform 0.15s; }
+.more[open] summary::before { transform: rotate(45deg); }
+.more summary:hover { text-decoration: underline; }
+.more .count { color: var(--muted); font-weight: 600; font-size: 0.8rem; }
+.more ul { list-style: none; margin: 8px 0 2px; padding: 0; font-size: 0.9rem; color: var(--muted); }
+.more li { position: relative; padding-left: 14px; margin: 6px 0; line-height: 1.45; }
+.more li::before { content: ""; position: absolute; left: 0; top: 0.62em; width: 5px; height: 5px; border-radius: 50%; background: var(--line); }
 
 .ultrawide { padding: 44px 0 8px; }
 .ultrawide .sub { margin-bottom: 18px; }

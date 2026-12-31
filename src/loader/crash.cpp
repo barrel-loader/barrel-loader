@@ -453,7 +453,7 @@ void WriteRest() {
       const FILETIME ft{t.LowPart, t.HighPart};
       FileTimeToSystemTime(&ft, &st);
     }
-    Out("%-18s %04u-%02u-%02u %02u:%02u  en %p", p.name.c_str(), st.wYear, st.wMonth, st.wDay, st.wHour, st.wMinute,
+    Out("%-18s v%-8s %04u-%02u-%02u %02u:%02u  en %p", p.name.c_str(), plugins::FileVersion(p.module).c_str(), st.wYear, st.wMonth, st.wDay, st.wHour, st.wMinute,
         static_cast<void*>(p.module));
   }
 

@@ -1,3 +1,4 @@
+configure_file(version.rc.in version.rc @ONLY)
 add_library(BarrelLoader SHARED
   main.cpp
   proxy.cpp
@@ -14,6 +15,7 @@ add_library(BarrelLoader SHARED
   input.cpp
   render.cpp
   ui.cpp
+  ${CMAKE_CURRENT_BINARY_DIR}/version.rc
   ${PROJECT_SOURCE_DIR}/src/plugins/FastLoader/aob.cpp
   dinput8.def)
 

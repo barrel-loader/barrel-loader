@@ -37,13 +37,28 @@
 //   buffer entero + Map(READ_WRITE), que espera a la tarjeta; memcpy del
 //   pedazo; unlock -> CopySubresourceRegion del buffer entero de vuelta.
 //   Medido con PerfMeter en Lydie, ya sin la primera espera: 2.9 ms por cuadro.
-//   El plugin hace lo mismo con UpdateSubresource de solo ese pedazo: el resto
-//   del buffer queda igual y no se espera a nadie. Si el buffer es DYNAMIC (el
-//   caso que se vio en Lydie), el pedazo va a un buffer DEFAULT propio y de ahí
-//   con CopySubresourceRegion al del juego, igual que su unlock. Se respeta el mutex que el
-//   juego toma alrededor (las mismas funciones del juego).
+//   Cada lote de dibujo de la interfaz tiene su propio buffer DYNAMIC, creado
+//   del tamaño exacto (count * 28), y siempre se reemplaza completo. Para eso
+//   el juego ya tiene el modo 3 del mismo lock: Map(WRITE_DISCARD) directo, sin
+//   staging y sin esperar; lo usa en decenas de lugares. El plugin hace la
+//   misma subida con lock(buf, &p, 3), memcpy y el unlock del juego.
+//   Dos cosas que la versión anterior hacía distinto y se corrigieron el
+//   2026-12-30: pasaba todos los lotes por un solo buffer auxiliar (si el driver
+//   no respetaba el orden, un lote se podía dibujar con datos de otro) y leía
+//   el pedazo antes de tomar el mutex; el juego lo lee ya adentro.
+//   Si el pedazo no es el buffer completo, o el buffer no es DYNAMIC, la subida
+//   la hace el código del juego.
 //   Objeto buffer de esa familia: +0x10 ID3D11Buffer*, +0x18 tamaño,
 //   +0x28 byte "dinámico", +0x30 tamaño bloqueado, +0x38 staging temporal.
+//
+// Atelier Sophie DX: tiene la misma subida de pedazos (mismo lock, mismos
+// campos del buffer, elementos de 28 bytes); cambia el candado: está en
+// +0x54 del global y es un spinlock, que el juego suelta en línea poniendo
+// 0 en candado+8 (lock cmpxchg). La primera espera (las copias al empezar el
+// cuadro) no existe en Sophie: su lock de buffers lo llama solo el envoltorio
+// de bloqueo completo, nunca un tramo con N*16 bytes como el de Firis y Lydie.
+// En Sophie no se engancha sleep_until ni la espera de trabajos: son las
+// mismas funciones que ya engancha Sophie Fixes para las cargas (nopopin.cpp).
 //
 // Todo se busca con patrones AOB y se valida antes de tocar nada.
 #include <windows.h>
@@ -357,12 +372,27 @@ constexpr size_t kUploadMutexGlobal = 13;  // mov rax, [global del mutex]
 constexpr size_t kUploadMutexEnter = 40;   // call entrar
 constexpr size_t kUploadLock = 80;         // call lock(buf, &p, 2)
 constexpr size_t kUploadMutexLeave = 156;  // call salir
+// Sophie: la misma función, con rsi guardado, el candado en +0x54 y la salida en línea.
+constexpr const char* kUploadPatternSophie =
+    "48 89 5C 24 10 48 89 74 24 18 57 48 83 EC 20 48 8B 05 ?? ?? ?? ?? 33 F6 48 8B F9 8B DE 48 85 C0 74 11 "
+    "48 8D 58 54 48 85 DB 74 08 48 8B CB E8 ?? ?? ?? ?? 48 89 74 24 30 0F 1F 84 00 00 00 00 00 "
+    "48 8B 4F 08 48 8D 54 24 30 41 B8 02 00 00 00 E8 ?? ?? ?? ?? 48 8B 44 24 30 48 85 C0 75 13 "
+    "8D 48 01 FF 15 ?? ?? ?? ?? 48 8B 44 24 30 48 85 C0 74 CF 8B 4F 04 48 8B 57 10 4C 6B C1 1C 8B 0F 48 6B C9 1C "
+    "48 03 C8 E8 ?? ?? ?? ?? 48 8B 4F 08 E8 ?? ?? ?? ?? 48 85 DB 74 0A B8 01 00 00 00 F0 0F B1 73 08";
+constexpr size_t kUploadSophieMutexGlobal = 18;
+constexpr size_t kUploadSophieMutexEnter = 47;
+constexpr size_t kUploadSophieLock = 80;
+constexpr size_t kUploadSophieMutexOffset = 0x54;
 constexpr uint32_t kUploadStride = 0x1C;
 // lock(buf, &p, modo) = { rax = [buf+18h]; r9 = 0; call lock2 }
 constexpr const char* kUploadLockPattern = "48 83 EC 38 48 8B 41 18 45 33 C9 48 89 44 24 20 E8";
-// Dentro de lock2: el objeto del dispositivo.
-constexpr const char* kUploadDevicePattern =
-    "4C 8B 35 ?? ?? ?? ?? 4C 89 BC 24 90 00 00 00 49 8B 76 10 45 0F B6 BE 5D 2F 00 00";
+constexpr size_t kUploadUnlock = 143;  // call unlock(buf), igual en los tres juegos
+// Dentro de lock2: "todo el buffer, en modo 3 y dinámico" va por Map(4 = WRITE_DISCARD) directo.
+constexpr const char* kUploadDiscardPattern =
+    "48 85 ED 75 10 48 3B 79 18 75 0A 83 F8 03 75 05 41 B4 01 EB 03 45 32 E4 80 79 28 00 0F 84 ?? ?? ?? ?? "
+    "45 84 E4 0F 84";
+constexpr const char* kUploadDiscardMapPattern = "45 8D 4C 24 04 FF 50 70";  // lea r9d, [r12+4]; call Map
+constexpr const char* kUploadUnlockPattern = "4C 8B DC 53 48 83 EC 70 48 8B 05 ?? ?? ?? ?? 48 33 C4 48 89 44 24 68 83 79 30 00";
 
 struct UploadRange {
   uint32_t start;
@@ -372,136 +402,102 @@ struct UploadRange {
 };
 using Upload_t = void (*)(UploadRange*);
 using MutexFn_t = void (*)(void*);
+using BufferLock_t = void (*)(void* buf, void** out, uint32_t mode);
+using BufferUnlock_t = void (*)(void* buf);
+constexpr uint32_t kLockDiscard = 3;
 Upload_t g_origUpload = nullptr;
+BufferLock_t g_bufferLock = nullptr;
+BufferUnlock_t g_bufferUnlock = nullptr;
 void** g_uploadMutexGlobal = nullptr;
 MutexFn_t g_mutexEnter = nullptr;
-MutexFn_t g_mutexLeave = nullptr;
-uint8_t** g_uploadDevice = nullptr;
+MutexFn_t g_mutexLeave = nullptr;  // nulo en Sophie: se suelta en línea, como el juego
+size_t g_mutexOffset = 0x50;
 std::atomic<uint64_t> g_uploadApplied{0};
+std::atomic<uint64_t> g_uploadFallback{0};
 std::atomic<bool> g_uploadLoggedFirst{false};
 std::atomic<int> g_uploadLoggedFallbacks{0};
-// Para buffers DYNAMIC (no aceptan UpdateSubresource): un buffer DEFAULT
-// propio donde se escribe el pedazo y de ahí se copia en la tarjeta, como hace
-// el unlock del juego con su staging. Solo se usa dentro del mutex del juego.
-ID3D11Buffer* g_scratch = nullptr;
-UINT g_scratchSize = 0;
 
-bool EnsureScratch(ID3D11DeviceContext* ctx, UINT bytes) {
-  if (g_scratch && g_scratchSize >= bytes) return true;
-  ID3D11Device* dev = nullptr;
-  ctx->GetDevice(&dev);
-  if (!dev) return false;
-  UINT size = 4096;
-  while (size < bytes) size *= 2;
-  const D3D11_BUFFER_DESC bd{size, D3D11_USAGE_DEFAULT, 0, 0, 0, 0};
-  ID3D11Buffer* fresh = nullptr;
-  const HRESULT hr = dev->CreateBuffer(&bd, nullptr, &fresh);
-  dev->Release();
-  if (FAILED(hr) || !fresh) {
-    LOG("NoGpuWait: no se pudo crear el buffer auxiliar de %u bytes (0x%08lX)", size, static_cast<unsigned long>(hr));
-    return false;
-  }
-  if (g_scratch) g_scratch->Release();
-  g_scratch = fresh;
-  g_scratchSize = size;
-  return true;
+void LeaveUploadMutex(void* mutex) {
+  if (!mutex) return;
+  if (g_mutexLeave)
+    g_mutexLeave(mutex);
+  else
+    InterlockedCompareExchange(reinterpret_cast<volatile LONG*>(static_cast<uint8_t*>(mutex) + 8), 0, 1);
+}
+
+// Con el mutex del juego tomado. nullptr = subida hecha; si no, por qué no.
+const char* UploadWhole(const UploadRange* r, uint32_t* bytes) {
+  if (r->count == 0) return "nada que subir";
+  if (!r->buf) return "objeto nulo";
+  if (!r->data) return "sin datos";
+  const uint64_t size = uint64_t(r->count) * kUploadStride;
+  if (!Field<void*>(r->buf, 0x10)) return "sin ID3D11Buffer";
+  if (Field<uint32_t>(r->buf, 0x30) != 0 || Field<void*>(r->buf, 0x38) != nullptr) return "buffer bloqueado";
+  if (!Field<uint8_t>(r->buf, 0x28)) return "buffer que no es DYNAMIC";
+  if (r->start != 0 || size != Field<uint64_t>(r->buf, 0x18)) return "no es el buffer completo";
+  void* p = nullptr;
+  g_bufferLock(r->buf, &p, kLockDiscard);
+  if (!p) return "el lock no dio memoria";
+  std::memcpy(p, r->data, static_cast<size_t>(size));
+  g_bufferUnlock(r->buf);
+  *bytes = static_cast<uint32_t>(size);
+  return nullptr;
 }
 
 void HookUpload(UploadRange* r) {
   if (!g_enabled.load(std::memory_order_relaxed)) return g_origUpload(r);
-  ID3D11Buffer* buf = nullptr;
-  ID3D11DeviceContext* ctx = nullptr;
-  CRITICAL_SECTION* cs = nullptr;
-  D3D11_BOX box{};
-  bool dynamicBuf = false;
-  const char* why = nullptr;
-  __try {
-    const uint64_t begin = uint64_t(r->start) * kUploadStride;
-    const uint64_t end = begin + uint64_t(r->count) * kUploadStride;
-    const uint8_t* obj = static_cast<const uint8_t*>(r->buf);
-    if (r->count == 0) why = "nada que subir";
-    else if (!obj) why = "objeto nulo";
-    else if (!r->data) why = "sin datos";
-    if (!why) {
-      buf = Field<ID3D11Buffer*>(obj, 0x10);
-      if (!buf) why = "sin ID3D11Buffer";
-      else if (Field<uint32_t>(obj, 0x30) != 0 || Field<void*>(obj, 0x38) != nullptr) why = "buffer bloqueado";
-      else if (end > Field<uint64_t>(obj, 0x18) || end > 0xFFFFFFFFull) why = "pedazo fuera del buffer";
-    }
-    if (!why) {
-      D3D11_BUFFER_DESC desc{};
-      buf->GetDesc(&desc);
-      dynamicBuf = desc.Usage == D3D11_USAGE_DYNAMIC;
-      if (desc.Usage != D3D11_USAGE_DEFAULT && !dynamicBuf) why = "buffer que no es DEFAULT ni DYNAMIC";
-      else if ((Field<uint8_t>(obj, 0x28) != 0) != dynamicBuf) why = "el tipo del buffer no cuadra";
-      else if (end > desc.ByteWidth) why = "pedazo fuera del buffer";
-    }
-    if (!why) {
-      const uint8_t* dev = *g_uploadDevice;
-      ctx = dev ? Field<ID3D11DeviceContext*>(dev, 0x10) : nullptr;
-      if (!ctx) why = "sin contexto";
-      else if (Field<uint8_t>(dev, 0x2F5D)) {
-        const uint8_t* lock = Field<const uint8_t*>(dev, 0x30);
-        if (lock) cs = reinterpret_cast<CRITICAL_SECTION*>(const_cast<uint8_t*>(lock) + 0x10);
-      }
-    }
-    box = D3D11_BOX{static_cast<UINT>(begin), 0, 0, static_cast<UINT>(end), 1, 1};
-  } __except (EXCEPTION_EXECUTE_HANDLER) {
-    why = "excepción al leer el buffer";
-  }
+  // Igual que el juego: su mutex alrededor de todo, y hasta entonces se lee el pedazo.
+  void* const mutexHolder = *g_uploadMutexGlobal;
+  void* const mutex = mutexHolder ? static_cast<uint8_t*>(mutexHolder) + g_mutexOffset : nullptr;
+  if (mutex) g_mutexEnter(mutex);
+  uint32_t bytes = 0;
+  const char* why = UploadWhole(r, &bytes);
+  LeaveUploadMutex(mutex);  // antes del código del juego: lo vuelve a tomar y no es recursivo
   if (why) {
+    g_uploadFallback.fetch_add(1, std::memory_order_relaxed);
     if (g_uploadLoggedFallbacks.fetch_add(1, std::memory_order_relaxed) < 5)
       LOG("NoGpuWait: esta subida va por el código del juego (%s)", why);
     return g_origUpload(r);
   }
-
-  // Igual que el juego: su mutex alrededor de todo.
-  void* const mutexHolder = *g_uploadMutexGlobal;
-  void* const mutex = mutexHolder ? static_cast<uint8_t*>(mutexHolder) + 0x50 : nullptr;
-  if (mutex) g_mutexEnter(mutex);
-  if (cs) EnterCriticalSection(cs);
-  bool done = true;
-  if (!dynamicBuf) {
-    ctx->UpdateSubresource(buf, 0, &box, r->data, 0, 0);
-  } else if (EnsureScratch(ctx, box.right - box.left)) {
-    const D3D11_BOX piece{0, 0, 0, box.right - box.left, 1, 1};
-    ctx->UpdateSubresource(g_scratch, 0, &piece, r->data, 0, 0);
-    ctx->CopySubresourceRegion(buf, 0, box.left, 0, 0, g_scratch, 0, &piece);
-  } else {
-    done = false;
-  }
-  if (cs) LeaveCriticalSection(cs);
-  if (mutex) g_mutexLeave(mutex);
-  if (!done) return g_origUpload(r);
-
   g_uploadApplied.fetch_add(1, std::memory_order_relaxed);
   if (!g_uploadLoggedFirst.exchange(true, std::memory_order_relaxed))
-    LOG("NoGpuWait: primera subida directa (bytes %u a %u de un buffer %s)", box.left, box.right,
-        dynamicBuf ? "DYNAMIC, por el buffer auxiliar" : "DEFAULT");
+    LOG("NoGpuWait: primera subida sin espera (%u bytes, con el lock del juego en modo 3)", bytes);
 }
 
 bool InstallUpload() {
-  size_t hits = 0;
+  size_t hits = 0, hitsSophie = 0;
   uint8_t* fn = aob::FindUnique(kUploadPattern, &hits);
+  const bool sophie = !fn && (fn = aob::FindUnique(kUploadPatternSophie, &hitsSophie)) != nullptr;
   if (!fn) {
-    LOG("NoGpuWait: no se encontró la subida de pedazos (%zu coincidencias), esa parte no se aplica", hits);
+    LOG("NoGpuWait: no se encontró la subida de pedazos (%zu/%zu coincidencias), esa parte no se aplica", hits,
+        hitsSophie);
     return false;
   }
-  uint8_t* lock = aob::Rel32(fn + kUploadLock);
+  uint8_t* lock = aob::Rel32(fn + (sophie ? kUploadSophieLock : kUploadLock));
   if (aob::FindIn(lock, 0x20, kUploadLockPattern) != lock) {
     LOG("NoGpuWait: el lock de la subida no tiene la forma esperada, esa parte no se aplica");
     return false;
   }
   uint8_t* lock2 = aob::Rel32(lock + 0x11);
-  uint8_t* devAt = aob::FindIn(lock2, 0x100, kUploadDevicePattern);
-  if (!devAt) {
+  uint8_t* discard = aob::FindIn(lock2, 0x100, kUploadDiscardPattern);
+  uint8_t* unlock = aob::Rel32(fn + kUploadUnlock);
+  if (!discard || !aob::FindIn(discard, 0x80, kUploadDiscardMapPattern) ||
+      aob::FindIn(unlock, 0x20, kUploadUnlockPattern) != unlock) {
     LOG("NoGpuWait: el lock de la subida no tiene la forma esperada, esa parte no se aplica");
     return false;
   }
-  g_uploadMutexGlobal = reinterpret_cast<void**>(aob::Rel32(fn + kUploadMutexGlobal));
-  g_mutexEnter = reinterpret_cast<MutexFn_t>(aob::Rel32(fn + kUploadMutexEnter));
-  g_mutexLeave = reinterpret_cast<MutexFn_t>(aob::Rel32(fn + kUploadMutexLeave));
-  g_uploadDevice = reinterpret_cast<uint8_t**>(aob::Rel32(devAt + 3));
+  g_bufferLock = reinterpret_cast<BufferLock_t>(lock);
+  g_bufferUnlock = reinterpret_cast<BufferUnlock_t>(unlock);
+  if (sophie) {
+    g_uploadMutexGlobal = reinterpret_cast<void**>(aob::Rel32(fn + kUploadSophieMutexGlobal));
+    g_mutexEnter = reinterpret_cast<MutexFn_t>(aob::Rel32(fn + kUploadSophieMutexEnter));
+    g_mutexLeave = nullptr;
+    g_mutexOffset = kUploadSophieMutexOffset;
+  } else {
+    g_uploadMutexGlobal = reinterpret_cast<void**>(aob::Rel32(fn + kUploadMutexGlobal));
+    g_mutexEnter = reinterpret_cast<MutexFn_t>(aob::Rel32(fn + kUploadMutexEnter));
+    g_mutexLeave = reinterpret_cast<MutexFn_t>(aob::Rel32(fn + kUploadMutexLeave));
+  }
 
   const MH_STATUS init = MH_Initialize();
   if (init != MH_OK && init != MH_ERROR_ALREADY_INITIALIZED) {
@@ -523,9 +519,10 @@ bool InstallUpload() {
 void OnEnabled(int32_t value, void*) {
   g_enabled.store(value != 0, std::memory_order_relaxed);
   LOG("NoGpuWait: Enabled=%d (hasta ahora %llu cuadros con copia directa, %llu por el código del juego, "
-      "%llu subidas directas)",
+      "%llu subidas sin espera, %llu por el código del juego)",
       value != 0 ? 1 : 0, static_cast<unsigned long long>(g_applied.load()),
-      static_cast<unsigned long long>(g_fallback.load()), static_cast<unsigned long long>(g_uploadApplied.load()));
+      static_cast<unsigned long long>(g_fallback.load()), static_cast<unsigned long long>(g_uploadApplied.load()),
+      static_cast<unsigned long long>(g_uploadFallback.load()));
 }
 
 // ---------------------------------------------------------------------------
@@ -896,8 +893,10 @@ extern "C" __declspec(dllexport) void BarrelPluginInit(const BarrelAPI* api) {
   // Las cargas no dependen de los patrones del render: van primero.
   const bool fastPoll = GetPrivateProfileIntW(L"NoGpuWait", L"FastPoll", 1, ini.c_str()) != 0;
   g_fastPoll.store(fastPoll);
-  if (api->diagnostics) InstallJobDiag();
-  if (InstallSleepHook(api->diagnostics) && BarrelHasOptions(api)) {
+  // Sophie: _Thrd_sleep y la espera de trabajos ya las engancha Sophie Fixes (nopopin.cpp).
+  const bool sophie = BarrelGame(api) == BARREL_GAME_SOPHIE;
+  if (api->diagnostics && !sophie) InstallJobDiag();
+  if (!sophie && InstallSleepHook(api->diagnostics) && BarrelHasOptions(api)) {
     BarrelOption o{};
     o.size = sizeof o;
     o.type = BARREL_OPTION_BOOL;
@@ -905,8 +904,7 @@ extern "C" __declspec(dllexport) void BarrelPluginInit(const BarrelAPI* api) {
     o.section = L"NoGpuWait";
     o.key = L"FastPoll";
     o.label = "Faster area loading";
-    o.help = "While loading, the game checks its loading threads every 10 microseconds, but on PC each check "
-             "sleeps over 1 ms. This makes the check as short as the game asked.";
+    o.help = "Shortens the game's pauses between loading steps.";
     o.value = fastPoll ? 1 : 0;
     o.onChange = &OnFastPoll;
     api->AddOption(&o);
@@ -923,7 +921,7 @@ extern "C" __declspec(dllexport) void BarrelPluginInit(const BarrelAPI* api) {
     o.section = L"NoGpuWait";
     o.key = L"Enabled";
     o.label = "Skip GPU wait";
-    o.help = "Copy the per-frame buffers on the graphics card instead of waiting for it.";
+    o.help = "Fewer FPS drops.";
     o.value = enabled ? 1 : 0;
     o.onChange = &OnEnabled;
     api->AddOption(&o);

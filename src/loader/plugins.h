@@ -22,4 +22,11 @@ struct Module {
 };
 const std::vector<Module>& Modules();
 
+// "1.2.0" del recurso de versión de una DLL ya cargada; vacía si no trae.
+std::string FileVersion(HMODULE m);
+
+// La de un mod de la lista del menú, por su nombre de archivo o por el que usó
+// al registrar sus opciones; vacía si no se sabe.
+std::string Version(const std::string& mod);
+
 }  // namespace barrel::plugins

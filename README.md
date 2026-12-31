@@ -49,51 +49,78 @@ Barrel Loader never changes the game's exe or its PAK files.
 
 ## What the Fixes fix
 
-Every Fixes plugin only fixes what is broken in the PC version. None of them
-change how the game plays. Each fix can be turned off in the menu.
+Problems of the PC version, without changing how the game plays. Each fix with
+a name can be turned off in the menu; the rest have no option.
 
 **All three games**
 
-- **Controller fix:** stops the stutter every second when no controller is
-  connected. A controller turned on mid-game, also through BetterJoy or
-  DS4Windows, still works (**Settle time** sets how long to wait for it).
-- **Fix mouse camera:** the mouse camera turns the same at any FPS, as at 60.
-- **Menu mouse fix:** the selection no longer jumps back to a still mouse
-  while you use keys, a controller or the wheel.
+- **Controller fix:** No more stutter when no controller is connected.
+- **Fix mouse camera:** Speed no longer depends on the FPS.
+- **Skip GPU wait:** Fewer FPS drops.
+- **Menu mouse fix:** A still mouse no longer takes the selection. Move the
+  mouse to select with it again.
+- **Multi-core loading:** Areas load faster. Several processor cores unpack
+  the files instead of one.
+
+Also fixed, with no option:
+
+- A controller turned on while playing, through BetterJoy, DS4Windows and
+  similar programs, could stay unresponsive.
+- A fake "Please wait" screen of 0.5 seconds, with nothing loading, when you
+  pick Load Game on the title.
+- "Now Loading" was forced on screen when entering a save, even when nothing
+  needed loading.
 
 **Atelier Sophie DX (Sophie Fixes)**
 
-- **World map cursor fix:** the world map cursor moves at the same speed at
-  any FPS, as at 60.
-- **Title screen fix:** the logo is no longer stretched.
-- **Character pop-in fix:** people, enemies and objects appear all together,
-  not one by one.
-- **Multi-core loading:** areas load faster, their files are unpacked by
-  several processor cores instead of one.
-- **Text style:** the game stretches its English letters. Pick how you want
-  them: Original, Compact, Firis or Lydie & Suelle.
+- **World map cursor fix:** Cursor speed no longer depends on the FPS.
+- **Title screen fix:** The logo is no longer stretched.
+- **Character pop-in fix:** People, enemies and objects appear all at once.
+  They stay hidden until the last one loads.
+- **Text style:** Shape and size of the English letters.
+
+Also fixed, with no option:
+
+- Two more fixed waits before the save list: 0.3 seconds on the title and 1
+  second in the list.
+- A fixed 1.5 second wait when opening Save or Load inside the game.
+- Photo mode loaded every party member's poses one file at a time, with the
+  game frozen.
+- The mouse cursor appeared every time you gathered something.
 
 **Atelier Firis DX (Journey Fixes)**
 
-- **Faster area loading** and **Skip GPU wait:** shorter waits while loading
-  and while drawing.
-- **Quick file search:** areas load faster and new people arrive with less of
-  a hitch, for example at 6 in the morning.
-- **Multi-core loading:** areas load faster, their files are unpacked by
-  several processor cores instead of one.
-- **Chain finisher buttons:** with a controller, the first and fourth
-  characters of a chain finisher show the button that really picks them.
-- **Talk to big characters:** lets you talk to the cows, like in
-  Lydie & Suelle. Their lines were already in the game.
+- **Faster area loading:** Shortens the game's pauses between loading steps.
+- **Chain finisher buttons:** The first and fourth characters now show the
+  right controller button.
+- **Talk to big characters:** Lets you talk to the cows. Their lines were
+  already in the game.
+- **Quick file search:** Shorter freezes when new people arrive. The game
+  looks only in the folder it needs, not through all its files.
+
+Also fixed, with no option:
+
+- A fixed 1.5 second wait when opening Save or Load inside the game.
+- Clothes and hair moved differently depending on the FPS. They now move as at
+  30 FPS, the rate they were made for.
 
 **Atelier Lydie & Suelle DX (Gallery Fixes)**
 
-- **Faster area loading** and **Skip GPU wait:** shorter waits while loading
-  and while drawing.
-- **Move after using items:** after using an item on a rock or other field
-  object, you can move right away, like in Firis.
-- **Painting map:** the painting map no longer shows streaks past its frame in
-  English and Chinese. Always on.
+- **Faster area loading:** Shortens the game's pauses between loading steps.
+- **Move after using items:** No more waiting after using an item on something
+  in the field.
+- **Early character loading:** Areas load faster from your second visit.
+  Characters load at the same time as the map, not after it.
+
+Also fixed, with no option:
+
+- Clothes and hair moved differently depending on the FPS. They now move as at
+  30 FPS, the rate they were made for.
+- The mouse did not work in the Dressing Room.
+- The game froze for up to 0.1 seconds on a voice line, such as when attacking
+  repeatedly in the field.
+- END GAME on the title could hang the game for over a minute before closing.
+- The painting map had streaks past its frame.
 
 ## More mods
 
@@ -105,14 +132,14 @@ Extract the zip next to the game's exe, like the main download.
 
 | Plugin | Games | What it does |
 |---|---|---|
-| Improvements | Sophie, Firis, Lydie & Suelle | Small conveniences for exploring, menus and maps, different in each game: what a gathering point can give, fast travel and event marks on the world map in Firis, and more. |
-| No Manual Link | Sophie, Firis, Lydie & Suelle | Removes Manual from the game's main menu. In the PC version, pressing it by mistake opens your default web browser on the KOEI TECMO website. |
-| Fast Loader | Sophie, Firis, Lydie & Suelle | Faster startup: skips the logos and the opening movie, and can load your last save on its own. |
-| Lydie & Suelle Time | Firis | Time works like in Atelier Lydie & Suelle: the clock runs in real time, the sun and the shadows move with it, and gathering is free. |
+| Improvements | Sophie, Firis, Lydie & Suelle | Small conveniences for exploring, menus and maps. |
+| No Manual Link | Sophie, Firis, Lydie & Suelle | Keeps Show Manual in the main menu (SELECT / M) from opening the web browser. |
+| Fast Loader | Sophie, Firis, Lydie & Suelle | Faster startup. Skip logos: Koei Tecmo and Gust. Skip opening: The movie before the title screen. Load last save: Hold Ctrl to skip it. |
+| Lydie & Suelle Time | Firis | Clock, Real time: 1 minute every half second while you explore. Walking costs nothing. Gathering time, Free: Instead of 30 minutes each. Sun and shadows, Moving: All day, the moon too. The sky changes slowly. Weather zones, Steady: The sky does not flip when you step on a zone's edge. Original on any option keeps it as in Firis. |
 | Alchemy Mastery | Firis | Each synthesis gives more mastery points: x2 at alchemy Lv 10, x5 at Lv 20, x10 at Lv 30 and x26 at Lv 50, where one synthesis masters a recipe. |
-| Broom Music | Firis | The broom music keeps playing for the whole ride instead of cutting out when you cross into another music zone. It can also be turned off. |
-| No Backpack | Firis | Firis without her giant backpack, like in the prologue. Cosmetic only. |
-| No LP | Firis | Walking, gathering and fighting cost no LP: no gauge and no tired warnings. |
+| Broom Music | Firis | Always keeps it for the whole ride, even across music zones. Never leaves the area's music playing. |
+| No Backpack | Firis | Like in the prologue. Cosmetic only. |
+| No LP | Firis | Walking, gathering and fighting cost nothing; no gauge and no tired warnings. |
 
 ### Lore-friendly
 
@@ -120,17 +147,17 @@ Mods that don't break the story.
 
 | Plugin | Games | What it does |
 |---|---|---|
-| Suelle Gun | Lydie & Suelle | Suelle draws her guns in the field to break objects, provoke enemies from afar and defeat the weak ones without a battle. |
+| Suelle Gun | Lydie & Suelle | Break objects, provoke enemies from afar and defeat the weak ones without a battle. Only with Suelle; her kick stays the same. |
 | Twin Follow | Lydie & Suelle | The twin you are not playing walks behind you in the field, with her own walk and run animations. |
-| Corneria Duplicates | Firis | Lets the Corneria doll in your atelier duplicate the items you synthesized, like in the rest of the trilogy. Copies are paid with Milk Points. |
+| Corneria Duplicates | Firis | The doll in your atelier copies the items you synthesized, like in the rest of the trilogy. |
 
 ### Game-breaking / Dev
 
 | Plugin | Games | What it does |
 |---|---|---|
-| Map Selector | Sophie, Firis, Lydie & Suelle | Pick any map or area and travel there. Back up SAVEDATA first: jumping ahead of the story can break your progress. |
-| Event Selector | Sophie, Firis, Lydie & Suelle | Mark any event as seen or not seen, or play it. Back up SAVEDATA first: it can break your story progress. |
-| Item Selector | Firis | Add any item to your basket, or to your container inside the atelier, with the quality and traits you want. The items stay if you save your game. |
+| Map Selector | Sophie, Firis, Lydie & Suelle | Travel to any map or area. Back up SAVEDATA first! Jumping ahead of the story can break progress. |
+| Event Selector | Sophie, Firis, Lydie & Suelle | Mark any event as seen or not seen, or play it. Back up SAVEDATA first. |
+| Item Selector | Firis | A testing tool. Items go to your basket, or to the container inside the atelier. |
 
 ## Make and install mods
 

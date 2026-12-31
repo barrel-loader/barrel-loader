@@ -7,6 +7,7 @@
 
 #include "barrel.h"
 #include "log.h"
+#include "options.h"
 
 namespace barrel::plugins {
 namespace {
@@ -19,6 +20,20 @@ bool HasPluginExt(const wchar_t* name) {
   const wchar_t* dot = wcsrchr(name, L'.');
   return dot && (_wcsicmp(dot, L".dll") == 0 || _wcsicmp(dot, L".asi") == 0);
 }
+
+// "Modern Features" y "ModernFeatures" son el mismo.
+std::string Key(const std::string& name) {
+  std::string k;
+  for (char c : name)
+    if (c != ' ') k += static_cast<char>(tolower(static_cast<unsigned char>(c)));
+  return k;
+}
+
+struct Named {
+  std::string key, version;
+  bool file;  // por nombre de archivo: gana sobre el que solo puso una opción en otro mod
+};
+std::vector<Named> g_versions;
 
 }  // namespace
 
@@ -60,13 +75,45 @@ void LoadAll(const std::wstring& dir, const BarrelAPI* api) {
     for (wchar_t c : name.substr(0, name.find_last_of(L'.'))) stem += c < 0x80 ? static_cast<char>(c) : '?';
     g_loaded.push_back(stem);
     g_modules.push_back({stem, m});  // antes de init: puede tronar ahí
+    const std::string version = FileVersion(m);
+    g_versions.push_back({Key(stem), version, true});
+    const size_t before = options::All().size();
     if (init) init(api);
-    log::Write("plugins: cargado %ls en %p (%.2f ms%s)", name.c_str(), static_cast<void*>(m),
+    const auto& opts = options::All();
+    for (size_t i = before; i < opts.size(); ++i) g_versions.push_back({Key(opts[i].plugin), version, false});
+    log::Write("plugins: cargado %ls %s en %p (%.2f ms%s)", name.c_str(),
+               version.empty() ? "sin versión" : ("v" + version).c_str(), static_cast<void*>(m),
                log::NowMs() - t0, init ? ", BarrelPluginInit llamado" : "");
   }
 }
 
 const std::vector<std::string>& Loaded() { return g_loaded; }
 const std::vector<Module>& Modules() { return g_modules; }
+
+std::string FileVersion(HMODULE m) {
+  HRSRC r = FindResourceW(m, MAKEINTRESOURCEW(VS_VERSION_INFO), RT_VERSION);
+  HGLOBAL g = r ? LoadResource(m, r) : nullptr;
+  const auto* p = g ? static_cast<const uint8_t*>(LockResource(g)) : nullptr;
+  if (!p) return {};
+  const size_t size = SizeofResource(m, r);
+  // VS_FIXEDFILEINFO va alineado a 4 después del nombre "VS_VERSION_INFO".
+  for (size_t at = 0; at + sizeof(VS_FIXEDFILEINFO) <= size; at += 4) {
+    VS_FIXEDFILEINFO f;
+    memcpy(&f, p + at, sizeof f);
+    if (f.dwSignature != VS_FFI_SIGNATURE) continue;
+    char s[48];
+    snprintf(s, sizeof s, "%u.%u.%u", HIWORD(f.dwFileVersionMS), LOWORD(f.dwFileVersionMS), HIWORD(f.dwFileVersionLS));
+    return s;
+  }
+  return {};
+}
+
+std::string Version(const std::string& mod) {
+  const std::string key = Key(mod);
+  for (const bool file : {true, false})
+    for (const auto& v : g_versions)
+      if (v.file == file && v.key == key) return v.version;
+  return {};
+}
 
 }  // namespace barrel::plugins

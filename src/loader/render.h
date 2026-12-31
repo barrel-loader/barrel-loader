@@ -42,6 +42,8 @@ void NineSlice(Tex t, Rect dst, Rect uv, float l, float t2, float r, float b, Co
 // Texto con la fuente del juego. size = font_size de sus XML. Devuelve el ancho.
 float Text(const char* utf8, float x, float y, float size, Color c, int align = 0 /*0 izq, 1 centro, 2 der*/);
 float TextWidth(const char* utf8, float size);
+// BarrelAPI::SetTextIcons.
+void SetTextIcons(uint32_t firstCp, uint32_t count, void* fontView);
 
 // Imágenes del disco (PNG/JPG), solo en el hilo de render. ImageFor da un id
 // fijo por ruta; ImageSize la lee en un hilo la primera vez (y otra vez si el

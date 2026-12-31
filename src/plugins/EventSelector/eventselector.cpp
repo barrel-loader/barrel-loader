@@ -1016,8 +1016,7 @@ extern "C" __declspec(dllexport) void BarrelPluginInit(const BarrelAPI* api) {
   g_ini = std::wstring(api->gameDir) + L"BarrelLoader.ini";
   if (BarrelHasPluginDescription(api) && InLoader(api, reinterpret_cast<const void*>(api->SetPluginDescription)))
     api->SetPluginDescription(kName,
-                              "GAME BREAKING. Mark any event as seen or not seen, or play it. Off by default: back "
-                              "up SAVEDATA first, it can break your story progress.");
+                              "Mark any event as seen or not seen, or play it.");
 
   if (!FindSeenTable() || !FindNameTable()) return;
   FindRequest();
@@ -1038,20 +1037,19 @@ extern "C" __declspec(dllexport) void BarrelPluginInit(const BarrelAPI* api) {
     return;
   }
   BarrelOption e = Opt(BARREL_OPTION_BOOL, L"Enabled", "Enabled (game breaking)",
-                       "Back up SAVEDATA first! Changing events can break your story progress.",
+                       "Back up SAVEDATA first.",
                        g_enabled.load() ? 1 : 0, &OnEnabled);
   api->AddOption(&e);
 
   BarrelOption g = Opt(BARREL_OPTION_CHOICE, L"Group", "Group",
-                       "Event group (tag prefix). All events in the game are listed, unused and test ones too.",
+                       "Tag prefix. All events are listed, unused and test ones too.",
                        g_groupIdx.load(), &OnGroup);
   g.choiceLabels = g_groupLabels.data();
   g.choiceValues = g_groupValues.data();
   g.choiceCount = static_cast<uint32_t>(g_groupLabels.size());
   g_groupOptId = api->AddOption(&g);
 
-  BarrelOption ev = Opt(BARREL_OPTION_CHOICE, L"Event", "Event", !g_lydie ? "Event tag, with its first line of dialogue below. Open the list to search."
-                                : "Event tag, with the developers' own title below (translated). Open the list to search.",
+  BarrelOption ev = Opt(BARREL_OPTION_CHOICE, L"Event", "Event", "Tag, with its title or first line of dialogue below. Open the list to search.",
                         g_entryIdx.load(), &OnEntry);
   ev.choiceLabels = g_labels.data();
   ev.choiceValues = g_values.data();
@@ -1078,13 +1076,13 @@ extern "C" __declspec(dllexport) void BarrelPluginInit(const BarrelAPI* api) {
   }
 
   BarrelOption s = Opt(BARREL_OPTION_BOOL, L"Seen", "Seen",
-                       "Seen in the loaded game. Change it to mark it. Map objects update when you re-enter the map.",
+                       "In the loaded game. Map objects update when you re-enter the map.",
                        IsSeen(SelectedId()) ? 1 : 0, &OnSeen);
   g_seenOptId = api->AddOption(&s);
 
   if (g_request) {
     BarrelOption p = Opt(BARREL_OPTION_BOOL, L"PlayNow", "Play now",
-                         "Plays the event when you close this menu (only while walking in the field).", 0,
+                         "When you close this menu, while walking in the field.", 0,
                          &OnPlayNow);
     g_playNowId = api->AddOption(&p);
   }

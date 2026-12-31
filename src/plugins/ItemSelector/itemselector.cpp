@@ -566,8 +566,7 @@ extern "C" __declspec(dllexport) void BarrelPluginInit(const BarrelAPI* api) {
   if (!api || BarrelGame(api) != BARREL_GAME_FIRIS || !BarrelHasPluginDescription(api)) return;
   g_api = api;
   api->SetPluginDescription(kName,
-                            "Add any item to your basket (or your container, inside the atelier), with the quality and traits you want. A testing tool: "
-                            "the items stay if you save your game.");
+                            "A testing tool. Items go to your basket, or to the container inside the atelier.");
   if (!BarrelHasItemPage(api)) {
     LOG("ItemSelector: necesita un Barrel Loader más nuevo");
     return;
@@ -584,7 +583,7 @@ extern "C" __declspec(dllexport) void BarrelPluginInit(const BarrelAPI* api) {
   o.section = L"ItemSelector";
   o.key = L"Enabled";
   o.label = "Enabled";
-  o.help = "Added items are kept if you save your game.";
+  o.help = "Added items stay if you save your game.";
   o.value = g_enabled.load() ? 1 : 0;
   o.onChange = &OnEnabled;
   api->AddOption(&o);
@@ -593,7 +592,7 @@ extern "C" __declspec(dllexport) void BarrelPluginInit(const BarrelAPI* api) {
   p.size = sizeof p;
   p.plugin = kName;
   p.label = "Add items";
-  p.help = "Pick any item, its quality and traits, and add it to your basket or container.";
+  p.help = "Any item, with its quality and traits.";
   p.categories = kCategories;
   p.categoryCount = static_cast<uint32_t>(std::size(kCategories));
   p.icon = "\\Data\\x64\\ui\\a18_item_l_%03d.g1t";

@@ -451,7 +451,7 @@ extern "C" __declspec(dllexport) void BarrelPluginInit(const BarrelAPI* api) {
   g_api = api;
   if (BarrelHasPluginDescription(api))
     api->SetPluginDescription("NoBackpack",
-                              "Firis without her giant backpack, like in the prologue. Cosmetic only.");
+                              "Like in the prologue. Cosmetic only.");
   const std::wstring ini = std::wstring(api->gameDir) + L"BarrelLoader.ini";
   const bool enabled = GetPrivateProfileIntW(L"NoBackpack", L"Enabled", 1, ini.c_str()) != 0;
   g_enabled.store(enabled);
@@ -466,8 +466,8 @@ extern "C" __declspec(dllexport) void BarrelPluginInit(const BarrelAPI* api) {
     o.plugin = "NoBackpack";
     o.section = L"NoBackpack";
     o.key = L"Enabled";
-    o.label = "Hide Firis' backpack";
-    o.help = "Firis without her backpack, like in the prologue. Cosmetic only.";
+    o.label = "Enabled";
+    o.help = "";
     o.value = enabled;
     o.onChange = &OnChange;
     api->AddOption(&o);

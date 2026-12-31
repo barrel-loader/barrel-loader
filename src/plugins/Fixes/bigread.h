@@ -1,4 +1,4 @@
-// Los mapas grandes se leen del disco con varios hilos (Firis): ver bigread.cpp.
+// Los mapas grandes se leen del disco con varios hilos (Firis y Lydie): ver bigread.cpp.
 #pragma once
 
 namespace bigread {

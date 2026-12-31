@@ -805,11 +805,13 @@ void UpdateBody(const Player& p, bool out, float pitch, float dt) {
   g_runIn = std::clamp(g_runIn + (running ? dt : -dt) / 0.15f, 0.0f, 1.0f);
 
   if (moving) {
-    // Solo hay animación hacia el frente: la cadera gira hacia donde va, y para
-    // atrás corre al revés.
-    const float to = WrapAngle(std::atan2(g_moved.x, g_moved.z) - PlayerYaw(p));
-    g_backward = std::fabs(to) > (g_backward && !start ? 80 : 100) * kPi / 180;
-    const float want = std::clamp(g_backward ? WrapAngle(to + kPi) : to, -1.1f, 1.1f);
+    // Solo hay animación hacia el frente: las piernas van hacia donde camina, o al
+    // revés hacia el lado contrario. Apunta de lado, con el pecho a su izquierda, así
+    // que a su derecha va de espaldas: de frente se torcía 145 grados de la cintura.
+    constexpr float kSide = 28 * kPi / 180;
+    const float to = WrapAngle(std::atan2(g_moved.x, g_moved.z) - PlayerYaw(p) - kSide);
+    g_backward = std::fabs(to) > (g_backward && !start ? 82 : 98) * kPi / 180;
+    const float want = kSide + (g_backward ? WrapAngle(to + kPi) : to);
     g_legYaw = start ? want : g_legYaw + (want - g_legYaw) * (1 - std::exp(-dt * 10));
     const float len = MotionLength(MotionData(p.model + kMc, kWalk));
     // 172 cm por segundo es el paso natural de la 11.
@@ -1755,6 +1757,32 @@ void SafeFrame(float dt, uint8_t* cam) {
   }
 }
 
+// El autocentrado: al caminar, la cámara gira sola hacia la espalda del personaje.
+// Apuntando no debe: caminar de lado movería la mira. Lo hacen el juego, Controller
+// (Camera Autocorrect) y Modern Features (AutoCenter). Los dos primeros se lo saltan
+// con la bandera del propio juego para "este cuadro no"; el otro pone el giro después
+// de armar la vista, para el cuadro siguiente, así que se regresa al que estaba. Si la
+// moviste tú en este cuadro (palanca o ratón), se queda como quedó.
+constexpr size_t kCamYaw = 0x48;       // de dónde, a dónde y el de ahora
+constexpr size_t kCamYawTime = 0xA0;   // lo que le falta si va girando poco a poco
+constexpr size_t kCamLook = 0x818;     // el giro que pidió la palanca o el ratón
+uint32_t g_camSkip = 0;                // la bandera; 0 = no se encontró todo
+
+void FindAutoCenter() {
+  const uint8_t* skip = aob::FindUnique("80 BF ?? ?? 00 00 00 0F 85 ?? ?? ?? ?? F3 0F 10 87 A0 00 00 00 41 0F 2F C1");
+  // La que pone el giro, desde donde lo guarda (el inicio lo pudo enganchar otro plugin).
+  const bool yaw = aob::FindUnique("F3 0F 11 47 50 8B D3 F3 0F 11 47 48 F3 0F 11 77 4C F3 0F 11 BF A0 00 00 00");
+  size_t look = 0;  // dos: la de la palanca y la del ratón
+  aob::FindUnique("F3 0F 58 ?? 18 08 00 00 F3 0F 11 ?? 18 08 00 00", &look);
+  const uint32_t off = skip ? Rd<uint32_t>(skip, 2) : 0;
+  if (yaw && look && off > 0x700 && off < 0xA00) g_camSkip = off;
+  if (g_camSkip)
+    LOG("SuelleGun: autocentrado de la camara: bandera +0x%X; apuntando solo la mueves tu", g_camSkip);
+  else
+    LOG("SuelleGun: no encontre el autocentrado de la camara (%d %d %zu); al caminar apuntando puede girar sola", skip != nullptr,
+        yaw, look);
+}
+
 uintptr_t HkCam(uint8_t* self, float dt, uint8_t* cam) {
   // Que el juego siga desde su propia vista, no desde la del hombro.
   if (g_camMine) {
@@ -1762,7 +1790,13 @@ uintptr_t HkCam(uint8_t* self, float dt, uint8_t* cam) {
     Wr<float>(cam, kCamFov, g_gameFov);
     g_camMine = false;
   }
+  float yaw[3];
+  std::memcpy(yaw, self + kCamYaw, sizeof yaw);
+  const bool aiming = g_camSkip && g_gun != Gun::Away;
+  const bool hold = aiming && Rd<float>(self, kCamLook) == 0 && Rd<float>(self, kCamYawTime) <= 0;
+  if (aiming) self[g_camSkip] = 1;
   const uintptr_t r = g_origCam(self, dt, cam);
+  if (hold) std::memcpy(self + kCamYaw, yaw, sizeof yaw);
   if (g_broken.load(std::memory_order_relaxed)) return r;
   sg::gfx::Start();
   std::memcpy(g_gameView, cam + kCamEye, sizeof g_gameView);
@@ -2202,16 +2236,16 @@ void Options(const std::wstring& ini) {
   };
   const IntOpt ints[] = {
       {&g_damage, L"Damage", "Shot damage", "A kick does 1. Most objects have 5.", 1, 5, 1},
-      {&g_range, L"Range", "Range (meters)", "How far a shot reaches.", 5, 100, 5},
+      {&g_range, L"Range", "Range (meters)", "", 5, 100, 5},
       {&g_weak, L"OneShotLevels", "One-shot weak enemies",
-       "Common enemies this many levels below your party fall with one shot, without a battle. 0 turns it off.", 0, 50,
+       "Common enemies this many levels below your party, without a battle. 0 turns it off.", 0, 50,
        1},
       {&g_angrySpeed, L"AngrySpeed", "Angry enemies (% per shot)",
-       "Enemies that survive a shot chase you this much faster with each one, up to 3 times. 0 turns it off.", 0, 100,
+       "Those that survive a shot chase you this much faster, up to 3 shots. 0 turns it off.", 0, 100,
        5},
-      {&g_flash, L"MuzzleFlash", "Muzzle flash (%)", "Size of the battle flash when she shoots. 0 removes it.", 0, 100,
+      {&g_flash, L"MuzzleFlash", "Muzzle flash (%)", "The battle one, at this size. 0 removes it.", 0, 100,
        5},
-      {&g_walk, L"WalkSpeed", "Aim walk speed", "While aiming, in centimeters per second. 0 keeps her still.", 0, 340,
+      {&g_walk, L"WalkSpeed", "Aim walk speed", "In centimeters per second. 0 keeps her still.", 0, 340,
        20},
       {&g_camBack, L"CameraDistance", "Camera distance", "Behind her, in centimeters.", 120, 300, 5},
       {&g_camSide, L"CameraShoulder", "Camera shoulder", "Left shoulder below 0, right shoulder above 0. In centimeters.", -80,
@@ -2235,7 +2269,7 @@ void Options(const std::wstring& ini) {
     o.user = v;
     g_api->AddOption(&o);
   };
-  addBool(&g_enabled, L"Enabled", "Field guns", "Suelle can draw her guns while exploring.");
+  addBool(&g_enabled, L"Enabled", "Enabled", "");
 
   o.type = BARREL_OPTION_KEY;
   o.label = "Keyboard key";
@@ -2262,7 +2296,7 @@ void Options(const std::wstring& ini) {
     g_api->AddOption(&o);
     if (i.v == &g_angrySpeed)
       addBool(&g_angryJump, L"AngryJump", "Angry enemies jump",
-              "They leap over short obstacles to reach you, with one of their own attacks.");
+              "Over short obstacles, with one of their own attacks.");
   }
 
   o.type = BARREL_OPTION_CHOICE;
@@ -2279,8 +2313,7 @@ void Options(const std::wstring& ini) {
 
   if (BarrelHasPluginDescription(g_api) && InLoader(reinterpret_cast<const void*>(g_api->SetPluginDescription)))
     g_api->SetPluginDescription("SuelleGun",
-                                "Suelle draws her guns in the field to break objects, provoke enemies from afar and "
-                                "defeat the weak ones without a battle. "
+                                "Break objects, provoke enemies from afar and defeat the weak ones without a battle. "
                                 "Only with Suelle; her kick stays the same.");
 }
 
@@ -2360,6 +2393,7 @@ extern "C" __declspec(dllexport) void BarrelPluginInit(const BarrelAPI* api) {
     LOG("SuelleGun: no se pudieron cambiar las vtables");
     return;
   }
+  FindAutoCenter();
   FindWalk();
   if (g_modeVt) {
     g_origMode = reinterpret_cast<ModeUpdate_t>(g_modeVt[1]);

@@ -520,8 +520,7 @@ extern "C" __declspec(dllexport) void BarrelPluginInit(const BarrelAPI* api) {
   g_api = api;
   if (BarrelHasPluginDescription(api) && InLoader(api, reinterpret_cast<const void*>(api->SetPluginDescription)))
     api->SetPluginDescription("NoManualLink",
-                              "Show Manual in the main menu (SELECT / M): hide it, keep only the QR screen, "
-                              "or leave it as is. Hidden and QR only never open the web browser.");
+                              "Keeps Show Manual in the main menu (SELECT / M) from opening the web browser.");
   const std::wstring ini = std::wstring(api->gameDir) + L"BarrelLoader.ini";
   wchar_t buf[32] = {};
   GetPrivateProfileStringW(L"NoManualLink", L"Mode", L"Hidden", buf, 32, ini.c_str());
@@ -541,7 +540,7 @@ extern "C" __declspec(dllexport) void BarrelPluginInit(const BarrelAPI* api) {
     o.section = L"NoManualLink";
     o.key = L"Mode";
     o.label = "Show Manual";
-    o.help = "Hidden: gone from the menu. QR only: the QR screen, no browser. Vanilla: as the game ships.";
+    o.help = "QR only keeps just the QR screen. Vanilla opens the browser, as the game ships.";
     o.value = mode;
     o.choiceLabels = kModeLabels;
     o.choiceValues = kModeValues;

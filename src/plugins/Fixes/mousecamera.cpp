@@ -194,7 +194,7 @@ extern "C" __declspec(dllexport) void BarrelPluginInit(const BarrelAPI* api) {
   o.section = L"FrameLimit";
   o.type = BARREL_OPTION_BOOL;
   o.label = "Fix mouse camera";
-  o.help = "Mouse camera turns the same at any FPS (as at 60).";
+  o.help = "Speed no longer depends on the FPS.";
   o.key = L"MouseCameraFix";
   o.value = g_mouseFix.load() ? 1 : 0;
   o.onChange = &OnMouseFix;

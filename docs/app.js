@@ -28,6 +28,21 @@
     return d[game] || d[p.games[0]] || Object.values(d)[0];
   }
 
+  // The name, and the version of its zip for the game shown.
+  function title(tag, p, game) {
+    const h = el(tag, null, p.name + " ");
+    h.append(el("span", "v", "v" + p.version[game]));
+    return h;
+  }
+
+  // What F10 says about the plugin, and then about its options.
+  function about(p, list) {
+    const box = el("div", "about");
+    if (p.about) box.append(el("p", "desc", p.about));
+    if (p.description) box.append(list);
+    return box;
+  }
+
   // A list of short lines; **words** between double asterisks go in bold.
   function points(lines) {
     if (!Array.isArray(lines)) return el("p", "desc", lines);
@@ -55,7 +70,17 @@
       img.height = 540;
       img.src = `img/previews/${zip}-${key}.jpg`;
       img.alt = `${p.name} in ${GAME_TITLES[zip]}`;
-      card.append(img, el("h3", null, p.name), points(describe(p, zip)));
+      card.append(img, title("h3", p, zip), about(p, points(describe(p, zip))));
+      const fixes = p.fixes && p.fixes[zip];
+      if (fixes) {
+        const more = el("details", "more");
+        const sum = el("summary", null, "What else it fixes ");
+        sum.append(el("span", "count", String(fixes.length)));
+        const ul = el("ul");
+        for (const f of fixes) ul.append(el("li", null, f));
+        more.append(sum, ul);
+        card.append(more);
+      }
       grid.append(card);
     }
   }
@@ -104,15 +129,17 @@
       const pics = p.previews || p.games;
       // A plugin that does different things in each game lists the ones of the game you point at.
       let desc = el("p");
+      const name = title("h4", p, p.games[0]);
       const show = (g) => {
-        const next = points(describe(p, g));
+        name.lastChild.textContent = "v" + p.version[g];
+        const next = about(p, points(describe(p, g)));
         desc.replaceWith(next);
         desc = next;
         if (!pics.includes(g)) return;
         img.src = `img/previews/${g}-${p.id}.jpg`;
         img.alt = `${p.name} in ${GAME_TITLES[g]}`;
       };
-      card.append(img, el("h4", null, p.name), desc);
+      card.append(img, name, desc);
       show(pics[0]);
       const get = el("div", "get");
       get.append(el("span", "get-label", "Download .zip"));

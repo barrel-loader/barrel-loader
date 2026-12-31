@@ -302,7 +302,6 @@ DWORD WINAPI Worker(LPVOID) {
   return Loop();
 }
 
-void OnSettle(int32_t v, void*) { g_settleMs = static_cast<DWORD>(v); }
 
 void RegisterOptions(bool cache) {
   if (!BarrelHasOptions(g_api)) return;
@@ -313,22 +312,11 @@ void RegisterOptions(bool cache) {
   o.type = BARREL_OPTION_BOOL;
   o.flags = BARREL_OPTION_RESTART;
   o.label = "Controller fix";
-  o.help = "Stops the stutter every second with no controller.";
+  o.help = "No more stutter when no controller is connected.";
   o.key = L"ControllerScanCache";
   o.value = cache;
   g_api->AddOption(&o);
-  if (!cache) return;
-  o.type = BARREL_OPTION_INT;
-  o.flags = 0;
-  o.label = "Settle time (ms)";
-  o.help = "Wait after plugging a controller (BetterJoy, DS4Windows).";
-  o.key = L"ControllerSettleMs";
-  o.value = static_cast<int32_t>(g_settleMs);
-  o.minValue = 300;
-  o.maxValue = 10000;
-  o.step = 100;
-  o.onChange = &OnSettle;
-  g_api->AddOption(&o);
+  (void)cache;  // el tiempo de espera ya no sale en el menú: siempre 3000 ms
 }
 
 }  // namespace
@@ -342,8 +330,7 @@ extern "C" __declspec(dllexport) void BarrelPluginInit(const BarrelAPI* api) {
     RegisterOptions(false);
     return;
   }
-  const UINT settle = GetPrivateProfileIntW(L"BarrelFix", L"ControllerSettleMs", 3000, ini.c_str());
-  g_settleMs = settle < 300 ? 300 : settle > 10000 ? 10000 : settle;
+  g_settleMs = 3000;
   RegisterOptions(true);
   g_changed = CreateEventW(nullptr, FALSE, FALSE, nullptr);
   // La enumeración inicial (~100 ms) va en el hilo: no retrasa el arranque.

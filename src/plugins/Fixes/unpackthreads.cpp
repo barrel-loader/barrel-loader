@@ -1,4 +1,4 @@
-// Los archivos comprimidos se abren con varios hilos (Firis y Sophie).
+// Los archivos comprimidos se abren con varios hilos.
 //
 // Casi todo un cambio de zona en Firis es una sola espera: la del archivo del
 // mapa (<mapa>.elixir.gz, de 21 a 158 MB). Medido en Steam el 2026-12-25: 205 ms
@@ -29,6 +29,10 @@
 // pero varios así le quitarían la PC al juego, por eso cuando son varios van con la
 // normal, como en Firis. Y Abrir ya lo engancha nopopin.cpp para medir las cargas:
 // un sitio solo admite un gancho por DLL, así que el de aquí se encadena al suyo.
+//
+// Lydie es como Sophie (prioridad 6), con Abrir en otro orden y un dato más al final:
+// cómo abrir el archivo. Sus mapas principales vienen sin comprimir; esto le sirve a
+// los _obj y _env de cada zona y a los personajes.
 #include "unpackthreads.h"
 
 #include <windows.h>
@@ -49,9 +53,16 @@ namespace unpackthreads {
 namespace {
 
 // Sin sus primeros bytes, que pueden tener ya el gancho de nopopin.cpp.
-constexpr const char* kOpen = "45 33 FF 49 8B F1 49 8B D8 4C 89 7C 24 20 48 8B F9 48 8B CE 45 8D 4F 02 45 8D 47 01 E8";
-constexpr size_t kOpenFrom = 0xD;
-constexpr size_t kOpenToRead = 0x2A;  // el rel32 de "leer el archivo a memoria"
+struct OpenAt {
+  const char* pattern;
+  size_t from, read;  // `read` = desde Abrir, el rel32 de "leer el archivo a memoria"
+};
+constexpr OpenAt kOpens[] = {
+    {"45 33 FF 49 8B F1 49 8B D8 4C 89 7C 24 20 48 8B F9 48 8B CE 45 8D 4F 02 45 8D 47 01 E8", 0xD, 0x2A},  // Firis y Sophie
+    {"57 41 56 41 57 48 83 EC 70 8B AC 24 B8 00 00 00 49 8B F9 45 33 FF 49 8B D8 48 8B F1 4C 89 7C 24 20 83 CD 01 "
+     "48 8B CF 44 8B C5 4C 8B F2 45 8D 4F 02 E8",
+     0xF, 0x41},  // Lydie
+};
 // La llamada a Preparar dentro de Abrir.
 struct Site {
   const char* pattern;
@@ -64,6 +75,9 @@ constexpr Site kSites[] = {
     {"4C 8B 0D ?? ?? ?? ?? 48 8B CD BA 00 80 00 00 48 C7 44 24 38 00 80 00 00 41 B8 01 00 00 00 44 89 7C 24 40 "
      "4C 89 7C 24 48 C7 44 24 30 06 00 00 00 48 89 44 24 20 E8 ?? ?? ?? ?? 41 B8 00 50 00 00 48 8B D6 48 8B CD E8",
      0x9A, 0x36},  // Sophie
+    {"4C 8B 0D ?? ?? ?? ?? 48 8B CD BA 00 80 00 00 48 C7 44 24 38 00 80 00 00 41 B8 01 00 00 00 44 89 7C 24 40 "
+     "4C 89 7C 24 48 C7 44 24 30 06 00 00 00 48 89 44 24 20 E8 ?? ?? ?? ?? 41 B8 00 50 00 00 48 8B D7 48 8B CD E8",
+     0xDE, 0x36},  // Lydie
 };
 // Dentro de Preparar: Cerrar(lector) al empezar, guardar los puestos y cuántos son.
 constexpr const char* kPrepareClose = "FF 50 08 48 8B CF E8 ?? ?? ?? ?? 48 85 DB";
@@ -84,7 +98,8 @@ constexpr uint32_t kMaxThreads = 8;
 constexpr uint64_t kBytesPerThread = 64 * 1024;  // comprimidos; con menos no conviene otro hilo
 constexpr uint64_t kLogFrom = 1024 * 1024;
 
-using OpenFn = char (*)(void* self, const char* path, void* info, uint8_t* file, uint8_t* reader);
+// `flags` solo existe en Lydie; en los otros pasa de largo lo que haya en la pila.
+using OpenFn = char (*)(void* self, const char* path, void* info, uint8_t* file, uint8_t* reader, int flags);
 using PrepareFn = char (*)(uint8_t* reader, uint32_t chunk, uint32_t threads, void* alloc, void* settings);
 using CloseFn = void (*)(uint8_t* reader);
 
@@ -159,7 +174,7 @@ bool IsMap(const char* path) {
   return false;
 }
 
-char HkOpen(void* self, const char* path, void* info, uint8_t* file, uint8_t* reader) {
+char HkOpen(void* self, const char* path, void* info, uint8_t* file, uint8_t* reader, int flags) {
   t_opening = {file, reader};
   t_timed.reader = nullptr;
   t_timed.threads = 0;
@@ -169,7 +184,7 @@ char HkOpen(void* self, const char* path, void* info, uint8_t* file, uint8_t* re
   for (const char* c = path; *c; ++c)
     if (*c == '\\' || *c == '/') name = c + 1;
   if (g_closeGame && IsMap(path)) loadprofile::Trigger(name);
-  const char ok = g_openGame(self, path, info, file, reader);
+  const char ok = g_openGame(self, path, info, file, reader, flags);
   t_opening = {};
   // Preparar llama a Cerrar al empezar, así que se apunta hasta aquí.
   if (ok && g_closeGame && FileSize(file) >= kLogFrom) {
@@ -209,14 +224,17 @@ bool Hook(uint8_t* at, T* to, T** game) {
 }  // namespace
 
 bool Find() {
-  uint8_t* open = aob::FindUnique(kOpen);
+  uint8_t *open = nullptr, *read = nullptr;
+  for (const OpenAt& o : kOpens)
+    if (uint8_t* at = open ? nullptr : aob::FindUnique(o.pattern)) {
+      open = at - o.from;
+      read = aob::Rel32(open + o.read);
+    }
   if (!open) return false;
-  open -= kOpenFrom;
   uint8_t* call = nullptr;
   for (const Site& s : kSites)
     if (uint8_t* at = aob::FindUnique(s.pattern); at && at == open + s.fromOpen) call = at + s.prepare;
   if (!call) return false;
-  uint8_t* read = aob::Rel32(open + kOpenToRead);
   uint8_t* prepare = aob::Rel32(call);
   if (!aob::FindIn(read, 0x120, kReadSize) || !aob::FindIn(prepare, 0x140, kPrepareSlots) ||
       !aob::FindIn(prepare, 0x140, kPrepareCount))

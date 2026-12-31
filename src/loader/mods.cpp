@@ -58,8 +58,10 @@ struct Mod {
   std::string label;  // para el menú y el log (ASCII)
   size_t files = 0;
   size_t maps = 0;  // entradas de [Maps] en su mod.ini
+  std::string version;
   size_t texts = 0;  // textos sueltos (Text_EN\*.txt, ver texts.cpp)
   std::atomic<bool> enabled{true};
+  std::atomic<bool> claimed{false};  // lo maneja un plugin (SetModEnabled): sin interruptor propio
 };
 
 struct Provider {
@@ -653,6 +655,10 @@ void Init(const std::wstring& gameDir, const std::wstring& iniPath) {
     auto m = std::make_unique<Mod>();
     m->name = name;
     m->label = Ascii(name);
+    wchar_t version[24] = L"";
+    GetPrivateProfileStringW(L"Mod", L"Version", L"", version, static_cast<DWORD>(std::size(version)),
+                             (root + L"\\" + name + L"\\mod.ini").c_str());
+    m->version = Ascii(version);
     m->enabled.store(GetPrivateProfileIntW(kListSection, name.c_str(), 1, ini) != 0);
     const int idx = static_cast<int>(g_mods.size());
     const std::wstring dir = root + L"\\" + name;
@@ -677,7 +683,8 @@ void Init(const std::wstring& gameDir, const std::wstring& iniPath) {
       ++m->files;
     }
     total += m->files;
-    log::Write("Barrel Mods: %d. %s: %zu archivo(s)%s", idx + 1, m->label.c_str(), m->files,
+    log::Write("Barrel Mods: %d. %s %s: %zu archivo(s)%s", idx + 1, m->label.c_str(),
+               m->version.empty() ? "sin versión" : ("v" + m->version).c_str(), m->files,
                m->enabled.load() ? "" : " (desactivado en el ini)");
     if (m->texts) log::Write("Barrel Mods:    %zu texto(s) suelto(s)", m->texts);
     if (outside) log::Write("Barrel Mods:    %zu archivo(s) en la raíz del mod o en barrel\\ (se ignoran)", outside);
@@ -712,9 +719,43 @@ void Init(const std::wstring& gameDir, const std::wstring& iniPath) {
   log::Write("Barrel Mods: %zu mod(s), %zu archivo(s), %zu conflicto(s), %d activo(s)", g_mods.size(), total,
              conflicts.size(), g_enabledCount.load());
 
-  // Un interruptor por mod en el menú.
+  const bool logTexts = GetPrivateProfileIntW(kSection, L"LogTexts", 0, ini) != 0;
+  if (total || texts::Any() || logTexts) InstallHooks();
+  if (texts::Any() || logTexts) texts::Install(logTexts);
+  InstallArrivalHook();
+  if (!g_mapEdits.empty()) {
+    if (HANDLE t = CreateThread(nullptr, 0, &MapWatcher, nullptr, 0, nullptr)) CloseHandle(t);
+  }
+}
+
+bool SetEnabled(const char* mod, bool enabled) {
+  if (!mod) return false;
+  for (const auto& m : g_mods) {
+    if (_stricmp(m->label.c_str(), mod) != 0) continue;
+    const bool first = !m->claimed.exchange(true);
+    if (first || m->enabled.load() != enabled) {
+      m->enabled.store(enabled);
+      Recount();
+      log::Write("Barrel Mods: %s %s por un plugin%s", m->label.c_str(), enabled ? "activado" : "desactivado",
+                 first ? " (ya no sale aparte en el menú)" : "");
+    }
+    return true;
+  }
+  log::Write("Barrel Mods: un plugin pidió \"%s\", pero no hay un mod con ese nombre", mod);
+  return false;
+}
+
+std::string Version(const std::string& mod) {
+  for (const auto& m : g_mods)
+    if (_stricmp(m->label.c_str(), mod.c_str()) == 0) return m->version;
+  return {};
+}
+
+void AddSwitches() {
+  if (g_mods.empty()) return;
   for (size_t i = 0; i < g_mods.size(); ++i) {
     Mod* m = g_mods[i].get();
+    if (m->claimed.load()) continue;
     char help[160];
     char maps[48] = "";
     if (m->maps) snprintf(maps, sizeof maps, ", %zu map%s", m->maps, m->maps == 1 ? "" : "s");
@@ -738,14 +779,6 @@ void Init(const std::wstring& gameDir, const std::wstring& iniPath) {
   options::SetDescription(kGroup,
                           "Loose files in barrel\\mods\\<mod>\\ that the game uses instead of its own. "
                           "Changes apply the next time the game loads each file.");
-
-  const bool logTexts = GetPrivateProfileIntW(kSection, L"LogTexts", 0, ini) != 0;
-  if (total || texts::Any() || logTexts) InstallHooks();
-  if (texts::Any() || logTexts) texts::Install(logTexts);
-  InstallArrivalHook();
-  if (!g_mapEdits.empty()) {
-    if (HANDLE t = CreateThread(nullptr, 0, &MapWatcher, nullptr, 0, nullptr)) CloseHandle(t);
-  }
 }
 
 }  // namespace barrel::mods

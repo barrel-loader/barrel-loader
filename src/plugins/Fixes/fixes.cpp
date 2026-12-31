@@ -10,16 +10,24 @@
 #include "artmap.h"
 #include "bigtalk.h"
 #include "chainbuttons.h"
+#include "earlychars.h"
 #include "feature.h"
+#include "gathercursor.h"
 #include "itemuse.h"
 #include "mapcursor.h"
 #include "menumouse.h"
 #include "bigread.h"
 #include "filesearch.h"
 #include "nopopin.h"
+#include "photomode.h"
+#include "physicsrate.h"
+#include "quitwait.h"
+#include "screenmouse.h"
 #include "textwidth.h"
 #include "titlescreen.h"
 #include "unpackthreads.h"
+#include "voicewait.h"
+#include "loadwait.h"
 
 extern "C" void ControllerInit(const BarrelAPI* api);
 extern "C" void MouseCameraInit(const BarrelAPI* api);
@@ -32,54 +40,50 @@ using namespace bundle;
 constexpr Part kParts[] = {
     {&ControllerInit, kTrilogy, nullptr, nullptr, nullptr},
     {&MouseCameraInit, kTrilogy, nullptr, nullptr, nullptr},
-    {&NoGpuWaitInit, kFiris | kLydie, nullptr, nullptr, nullptr},
+    {&NoGpuWaitInit, kTrilogy, nullptr, nullptr, nullptr},
 };
 
 constexpr Feature kFeatures[] = {
     {kTrilogy, L"MenuMouseFix", "Menu mouse fix",
-     "The selection no longer jumps back to a still mouse while you use keys, a controller or the wheel.",
-     "In menus, a still mouse no longer takes the selection while you move with keys, a controller or the wheel. Move "
-     "the mouse and it selects again.",
+     "A still mouse no longer takes the selection.", "Move the mouse to select with it again.",
      [](bool on) { return menumouse::Find() && menumouse::Install(on, g_real->Log); }, &menumouse::Enable},
     {kFiris, L"ChainButtons", "Chain finisher buttons",
-     "With a controller, the first and fourth characters of a chain finisher show the button that really picks them.",
+     "The first and fourth characters now show the right controller button.",
      nullptr, [](bool on) { return chainbuttons::Find() && chainbuttons::Install(on, g_real->Log); },
      &chainbuttons::Enable},
     {kFiris, L"BigTalk", "Talk to big characters",
-     "Lets you talk to the cows, like in Lydie & Suelle. Their lines were already in the game.", nullptr,
+     "Lets you talk to the cows.", "Their lines were already in the game.",
      [](bool on) { return bigtalk::Find() && bigtalk::Install(on, g_real->Log); }, &bigtalk::Enable},
     {kLydie, L"ItemUseControl", "Move after using items",
-     "After using an item on a rock or other field object, you can move right away, like in Firis.", nullptr,
+     "No more waiting after using an item on something in the field.", nullptr,
      [](bool on) { return itemuse::Find() && itemuse::Install(on, g_real->Log); }, &itemuse::Enable},
     {kSophie, L"WorldMapCursorFix", "World map cursor fix",
-     "The world map cursor moves at the same speed at any FPS (as at 60).", nullptr,
+     "Cursor speed no longer depends on the FPS.", nullptr,
      [](bool on) { return mapcursor::Install(g_real->Log, on); }, &mapcursor::Enable},
     {kSophie, L"TitleScreen", "Title screen fix",
      "The logo is no longer stretched.",
-     "The logo is no longer stretched. Restart the game to see the change.",
+     "Restart the game to see the change.",
      [](bool on) { return titlescreen::Find() && titlescreen::Install(on, g_real->Log); }, &titlescreen::Enable},
     {kSophie, L"NoPopIn", "Character pop-in fix",
-     "People, enemies and objects appear all together, not one by one.",
-     "The game shows an area before its people, enemies and objects finish loading, so they pop in one by one. This "
-     "keeps the ones that are ready hidden until the rest arrive and then shows them all in the same frame, also "
-     "after a scene. The screen never stays black any longer.",
+     "People, enemies and objects appear all at once.", "They stay hidden until the last one loads.",
      [](bool on) { return nopopin::Find() && nopopin::Install(on, g_real->Log, g_real->gameDir); }, &nopopin::Enable},
     {kFiris, L"FileSearch", "Quick file search",
-     "Areas load faster and new people arrive with less of a hitch, for example at 6 in the morning.",
-     "For every person, enemy and plant it prepares, the game reads through the names of all its files to find the "
-     "right ones. This makes it look only in the folder it needs. It finds exactly the same files.",
+     "Shorter freezes when new people arrive.",
+     "The game looks only in the folder it needs, not through all its files.",
      [](bool on) { return filesearch::Find() && filesearch::Install(on, g_real->Log, g_real->diagnostics); },
      &filesearch::Enable},
+    {kLydie, L"EarlyCharacters", "Early character loading",
+     "Areas load faster from your second visit.", "Characters load at the same time as the map, not after it.",
+     [](bool on) { return earlychars::Find() && earlychars::Install(on, g_real->Log, g_real->gameDir); },
+     &earlychars::Enable},
     // Después de NoPopIn: en Sophie se encadena a su gancho.
-    {kFiris | kSophie, L"UnpackThreads", "Multi-core loading",
-     "Areas load faster: their files are unpacked by several processor cores instead of one.",
-     "The game unpacks each file with a single processor core while the others wait. This shares that work between "
-     "several cores, only while loading. The files come out exactly the same. It counts from the next area you enter.",
+    {kFiris | kLydie | kSophie, L"UnpackThreads", "Multi-core loading",
+     "Areas load faster.", "Several processor cores unpack the files instead of one.",
      [](bool on) {
        if (!unpackthreads::Find() ||
            !unpackthreads::Install(on, g_real->Log, g_real->diagnostics, &nopopin::ChainRead))
          return false;
-       // Los mapas que vienen sin comprimir (solo Firis).
+       // Los mapas que vienen sin comprimir (Firis y Lydie).
        if (bigread::Find()) bigread::Install(on, g_real->Log, g_real->gameDir);
        return true;
      },
@@ -90,10 +94,10 @@ constexpr Feature kFeatures[] = {
 constexpr const char* kTextLabels[] = {"Original", "Compact", "Firis", "Lydie & Suelle"};
 constexpr const wchar_t* kTextValues[] = {L"original", L"compact", L"firis", L"lydie"};
 constexpr const char* kTextNotes[] = {
-    "Stretched tall, as the game draws them.",
-    "Normal letters, the smallest of the three.",
-    "Normal letters. Menus and names as big as in Atelier Firis.",
-    "Normal letters. Menus as big as in Atelier Lydie & Suelle, with smaller names and item panels.",
+    "Stretched tall.",
+    "The smallest.",
+    "Big menus and names.",
+    "Big menus, smaller names and item panels.",
 };
 
 void TextStyle() {
@@ -118,7 +122,7 @@ void TextStyle() {
   o.type = BARREL_OPTION_CHOICE;
   o.plugin = FIXES_NAME;
   o.label = "Text style";
-  o.help = "The game stretches its English letters. Pick how you want them.";
+  o.help = "Shape and size of the English letters.";
   o.section = L"BarrelFix";
   o.key = L"TextStyle";
   o.value = style;
@@ -130,9 +134,90 @@ void TextStyle() {
   const int id = g_real->AddOption(&o);
   if (id >= 0 && BarrelHasOptionDescription(g_real))
     g_real->SetOptionDescription(id,
-                                 "The game squeezes English letters but keeps their full height, so they look stretched tall. "
-                                 "This gives them back their shape, in the size you like. Messages never take more lines. "
                                  "Open the menu or area again to see the change.");
+}
+
+// El ratón en las pantallas que el juego dejó solo para teclas y mando. Es un
+// error del juego: se corrige siempre, sin opción. Nada que ver con "Menu mouse
+// fix", que solo evita que un ratón quieto jale la selección.
+void ScreenMouse() {
+  if (g_real->game != BARREL_GAME_LYDIE) return;
+  const MH_STATUS mh = MH_Initialize();
+  if ((mh != MH_OK && mh != MH_ERROR_ALREADY_INITIALIZED) || !screenmouse::Find()) {
+    g_real->Log(FIXES_NAME ": ratón en el Dressing Room: no se reconoció esa parte del juego; queda como siempre");
+    return;
+  }
+  screenmouse::Install(g_real->Log);  // escribe en el log si quedó o si no se pudo enganchar
+}
+
+// El juego se detiene 100 ms al cambiar de voz (cada grito al atacar en el
+// campo). Es un error del juego: se corrige siempre, sin opción.
+void VoiceWait() {
+  if (g_real->game != BARREL_GAME_LYDIE) return;
+  const MH_STATUS mh = MH_Initialize();
+  if ((mh != MH_OK && mh != MH_ERROR_ALREADY_INITIALIZED) || !voicewait::Find()) {
+    g_real->Log(FIXES_NAME ": voces: no se reconoció esa parte del juego; queda como siempre");
+    return;
+  }
+  voicewait::Install(g_real->Log);  // escribe en el log si quedó o si no se pudo enganchar
+}
+
+// La ropa y el pelo calculan un paso por cuadro: a más FPS se mueven distinto.
+// Se dejan como a 30, sin opción. Sophie no los calcula: ahí son animación.
+void PhysicsRate() {
+  if (g_real->game != BARREL_GAME_FIRIS && g_real->game != BARREL_GAME_LYDIE) return;
+  const MH_STATUS mh = MH_Initialize();
+  if ((mh != MH_OK && mh != MH_ERROR_ALREADY_INITIALIZED) || !physicsrate::Find()) {
+    g_real->Log(FIXES_NAME ": ropa y pelo: no se reconoció esa parte del juego; queda como siempre");
+    return;
+  }
+  physicsrate::Install(g_real->Log);  // escribe en el log si quedó o si no se pudo enganchar
+}
+
+// END GAME en el título: el juego se queda trabado un minuto y medio antes de
+// cerrarse. Se corrige siempre, sin opción.
+void QuitWait() {
+  if (g_real->game != BARREL_GAME_LYDIE) return;
+  const MH_STATUS mh = MH_Initialize();
+  if ((mh != MH_OK && mh != MH_ERROR_ALREADY_INITIALIZED) || !quitwait::Find() || !quitwait::Install(g_real->Log))
+    g_real->Log(FIXES_NAME ": cerrar el juego: no se reconoció esa parte del juego; queda como siempre");
+}
+
+// "Load Game" en el título: el juego enseña "Please wait…" 0.5 s fijos sin
+// estar haciendo nada. Es un error del juego: se corrige siempre, sin opción.
+void LoadGameWait() {
+  if (g_real->game != BARREL_GAME_SOPHIE && g_real->game != BARREL_GAME_FIRIS && g_real->game != BARREL_GAME_LYDIE)
+    return;
+  const MH_STATUS mh = MH_Initialize();
+  if (mh != MH_OK && mh != MH_ERROR_ALREADY_INITIALIZED) return;
+  const bool ok = g_real->game == BARREL_GAME_SOPHIE
+                      ? loadwait::Find(g_real->Log) && loadwait::Install(g_real->Log, g_real->NowMs)
+                      : loadwait::InstallWindowOnly(g_real->Log);
+  if (!ok)
+    g_real->Log(FIXES_NAME ": Load Game: no se reconoció esa parte del juego; queda como siempre");
+  if (g_real->game == BARREL_GAME_FIRIS) loadwait::InstallFirisWaits(g_real->Log);
+  if (g_real->game == BARREL_GAME_LYDIE) loadwait::InstallLydieWaits(g_real->Log);
+}
+
+// Sophie: al abrir el modo Fotos el juego carga a todo el grupo de uno en uno. Se
+// corrige siempre, sin opción.
+void PhotoMode() {
+  if (g_real->game != BARREL_GAME_SOPHIE) return;
+  const MH_STATUS mh = MH_Initialize();
+  if ((mh != MH_OK && mh != MH_ERROR_ALREADY_INITIALIZED) || !photomode::Find()) {
+    g_real->Log(FIXES_NAME ": modo Fotos: no se reconoció esa parte del juego; queda como siempre");
+    return;
+  }
+  photomode::Install(g_real->Log);  // escribe en el log si quedó o si no se pudo enganchar
+}
+
+// Sophie: el cursor salía cada vez que se recoge algo. Se corrige siempre, sin opción.
+void GatherCursor() {
+  if (g_real->game != BARREL_GAME_SOPHIE) return;
+  const MH_STATUS mh = MH_Initialize();
+  if ((mh != MH_OK && mh != MH_ERROR_ALREADY_INITIALIZED) || !gathercursor::Find() ||
+      !gathercursor::Install(g_real->Log))
+    g_real->Log(FIXES_NAME ": cursor al recoger: no se reconoció esa parte del juego; queda como siempre");
 }
 
 // Un dato mal escrito en los archivos del juego: se corrige siempre, sin opción.
@@ -148,8 +233,7 @@ void PaintingMap() {
 
 extern "C" __declspec(dllexport) void BarrelPluginInit(const BarrelAPI* api) {
   if (!Begin(api, FIXES_NAME,
-             "Fixes what is broken in the PC version: stutter, controllers, the mouse camera and more. "
-             "It does not change how the game plays."))
+             "Problems of the PC version, without changing how the game plays."))
     return;
   if (api->game != FIXES_GAME) {
     api->Log(FIXES_NAME ": este plugin no es para este juego; no se hace nada");
@@ -158,5 +242,12 @@ extern "C" __declspec(dllexport) void BarrelPluginInit(const BarrelAPI* api) {
   RunAll(kParts);
   RunFeatures(kFeatures);
   TextStyle();
+  ScreenMouse();
+  VoiceWait();
+  QuitWait();
   PaintingMap();
+  LoadGameWait();
+  PhotoMode();
+  PhysicsRate();
+  GatherCursor();
 }

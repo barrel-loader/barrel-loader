@@ -1,9 +1,10 @@
-// Los mapas grandes se leen del disco con varios hilos (Firis).
+// Los mapas grandes se leen del disco con varios hilos (Firis y Lydie).
 //
 // S01, S03, S40, S41 y S42 traen el mapa sin comprimir, de 200 a 500 MB, y ahí los
 // hilos de unpackthreads.cpp no ayudan: lo que tarda es leerlo. Medido con S03 (230
 // MB) en un SSD NVMe el 2026-12-25: 208 ms la primera vez y 109 si Windows ya lo
-// tenía en memoria; con 4 hilos y sin descifrar, 82 y 37.
+// tenía en memoria; con 4 hilos y sin descifrar, 82 y 37. En Lydie todos los mapas
+// vienen así, de unos 115 MB: S55, 98 y 47 ms; con 4 hilos, 49 y 23.
 //
 //   Sacar(pak, nombre, tamaño*)   (pak: +0x10 cabecera de 16 bytes, +0x28 ruta)
 //     Abrir(f, ruta); Ir(f, dónde); Leer(f, destino, 0, tamaño)
@@ -39,7 +40,7 @@ namespace bigread {
 namespace {
 
 constexpr const char* kGet =
-    "48 8B C4 57 41 56 41 57 48 81 EC 60 01 00 00 48 C7 44 24 50 FE FF FF FF 48 89 58 08 48 89 68 10 48 89 70 18 "
+    "48 8B C4 57 41 56 41 57 48 81 EC ?? ?? 00 00 48 C7 44 24 50 FE FF FF FF 48 89 58 08 48 89 68 10 48 89 70 18 "
     "4D 8B F8 48 8B FA 4C 8B F1";
 constexpr size_t kGetSize = 0x200;
 constexpr const char* kSite =

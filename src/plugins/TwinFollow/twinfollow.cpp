@@ -2122,9 +2122,16 @@ void HookSwap(uint8_t* createNpc) {
       "48 89 5C 24 08 57 48 83 EC 50 E8 ?? ?? ?? ?? 48 8B C8 E8 ?? ?? ?? ?? E8 ?? ?? ?? ?? B9 DB 03 00 00 8B B8 98 00 "
       "00 00");
   // Registro de botón (ranura, modo, texto, ?): guarda el texto de la ranura y regresa si se presionó.
+  // Sin sus primeros 5 bytes: el mapa completo de Modern Features engancha la misma función y carga antes.
+  constexpr size_t kHelpHead = 5;
   uint8_t* help = aob::FindUnique(
-      "48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 57 41 56 41 57 48 83 EC 30 48 63 F1 4C 8D 3D ?? ?? ?? ?? 41 0F "
+      "48 89 6C 24 10 48 89 74 24 18 57 41 56 41 57 48 83 EC 30 48 63 F1 4C 8D 3D ?? ?? ?? ?? 41 0F "
       "B6 E9 41 8B D8 44 8B F2 45 39 84 B7");
+  if (help) {
+    help -= kHelpHead;
+    static const uint8_t kHelp[] = {0x48, 0x89, 0x5C, 0x24, 0x08};
+    if (help[0] != 0xE9 && std::memcmp(help, kHelp, sizeof kHelp) != 0) help = nullptr;
+  }
   uint8_t* clear = nullptr;
   if (swap && swap[0x12] == 0xE8) {
     clear = aob::Rel32(swap + 0x13);
@@ -2489,8 +2496,8 @@ extern "C" __declspec(dllexport) void BarrelPluginInit(const BarrelAPI* api) {
     o.plugin = "TwinFollow";
     o.section = L"TwinFollow";
     o.key = L"Enabled";
-    o.label = "Twin follows you";
-    o.help = "The other twin walks behind you in the field.";
+    o.label = "Enabled";
+    o.help = "";
     o.value = g_enabled.load() ? 1 : 0;
     o.onChange = &OnEnabled;
     g_enabledId = api->AddOption(&o);
@@ -2502,7 +2509,7 @@ extern "C" __declspec(dllexport) void BarrelPluginInit(const BarrelAPI* api) {
     d.section = L"TwinFollow";
     d.key = L"Distance";
     d.label = "Distance";
-    d.help = "How far behind you she walks, in cm.";
+    d.help = "Behind you, in cm.";
     d.value = g_distance.load();
     d.minValue = 80;
     d.maxValue = 400;
@@ -2519,7 +2526,7 @@ extern "C" __declspec(dllexport) void BarrelPluginInit(const BarrelAPI* api) {
       s.key = L"SwapInField";
       s.label = "Change twins in the field";
       s.help = "While standing still, the button bar offers Change Character: you take over the other twin "
-               "on the spot, without leaving the field.";
+               "on the spot.";
       s.value = g_swapEnabled.load() ? 1 : 0;
       s.onChange = &OnSwap;
       api->AddOption(&s);
@@ -2532,8 +2539,8 @@ extern "C" __declspec(dllexport) void BarrelPluginInit(const BarrelAPI* api) {
       h.section = L"TwinFollow";
       h.key = L"HelpBreak";
       h.label = "Twin helps you break things";
-      h.help = "When you keep hitting an object with a life bar, she hits it too. You still land the last hit, "
-               "and you get the items from her hits as well.";
+      h.help = "When you keep hitting an object with a life bar. You still land the last hit, and you get the "
+               "items from her hits as well.";
       h.value = g_helpEnabled.load() ? 1 : 0;
       h.onChange = &OnHelp;
       api->AddOption(&h);

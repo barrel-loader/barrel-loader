@@ -23,6 +23,7 @@
 #include "input.h"
 #include "keywords.h"
 #include "log.h"
+#include "mods.h"
 #include "options.h"
 #include "plugins.h"
 #include "render.h"
@@ -50,6 +51,7 @@ constexpr float kPicX = 6, kPicY = 5, kPicW = 494, kPicH = 279;  // la imagen de
 constexpr float kNoteX = -14, kNoteY = kPhotoH + 12, kNoteW = 543, kNoteH = 158;
 constexpr float kNoteTextX = 38, kNoteTextY = 22, kNoteTextW = 470;
 constexpr float kNoteSize = 20, kNoteMinSize = 15, kNoteLineH = 31;
+constexpr float kVersionSize = 16;
 constexpr int kNoteMaxLines = 4;
 constexpr Color kCream{0.97f, 0.93f, 0.84f, 1};
 // Recortes que cambian de juego. Los XML de Lydie & Suelle son de 4K
@@ -953,9 +955,24 @@ int PreviewForOption(const std::string& mod, const std::string& label) {
   return PreviewFor(mod + "\\" + name);
 }
 
+// El texto de una opción va bajo la foto solo si la foto es la de ella (o si la
+// fila es un Barrel Mod, con su propia descripción); si no, abajo como todos.
+bool TextInPanel(const std::string& mod, int option) {
+  const auto& o = options::All()[option];
+  if (PreviewForOption(mod, o.label) >= 0) return !o.help.empty() || !options::OptionDescription(option).empty();
+  return mod == "Barrel Mods" && !options::OptionDescription(option).empty();
+}
+
+// La del mod; en Barrel Mods, la del mod de esa fila.
+std::string VersionOf(const std::string& mod, int option) {
+  if (mod == kSelf) return BARREL_VERSION;
+  if (mod == "Barrel Mods") return option >= 0 ? mods::Version(options::All()[option].label) : std::string();
+  return plugins::Version(mod);
+}
+
 // Panel derecho: foto (o el nombre, si no hay) y qué hace el mod. Con una
-// opción elegida (`option` >= 0) que trae foto o descripción, las de ella; sin
-// foto propia se queda la portada del mod.
+// opción elegida (`option` >= 0) que trae su foto, la foto y el texto de ella;
+// sin foto propia se quedan los del mod.
 void DrawPanel(const std::string& mod, int option = -1) {
   const float px = kPanelX, py = kPanelY;
   Slice9(render::kLibrary, {px, py, kPhotoW, kPhotoH}, g_skin->photo);
@@ -964,9 +981,11 @@ void DrawPanel(const std::string& mod, int option = -1) {
   int img = -1;
   if (option >= 0) {
     const auto& o = options::All()[option];
-    text = options::OptionDescription(option);
     img = PreviewForOption(mod, o.label);
-    if (img >= 0 && text.empty()) text = o.help;
+    if (TextInPanel(mod, option)) {
+      text = options::OptionDescription(option);
+      if (text.empty()) text = o.help;
+    }
     if (!text.empty()) name = o.label;
   }
   if (img < 0) img = PreviewFor(mod);
@@ -992,13 +1011,25 @@ void DrawPanel(const std::string& mod, int option = -1) {
     text = "No description yet.";
     c = kFaded;
   }
+  // La versión, chica, en la esquina de abajo; el texto le deja su lugar.
+  std::string version = VersionOf(mod, option);
+  if (!version.empty()) version = "v" + version;
+  const float corner = g_skin == &kSophieSkin ? 36.0f : 0.0f;  // su adorno de la esquina
+  const float room = version.empty() ? 0 : render::TextWidth(version.c_str(), kVersionSize) + 14 + corner;
   float size = kNoteSize;
   std::vector<std::string> lines;
   for (;;) {
     lines = Wrap(text, size, kNoteTextW);
-    if (lines.size() <= kNoteMaxLines || size <= kNoteMinSize) break;
+    const bool fits = lines.size() < kNoteMaxLines ||
+                      (lines.size() == kNoteMaxLines &&
+                       render::TextWidth(lines.back().c_str(), size) <= kNoteTextW - room);
+    if (fits || size <= kNoteMinSize) break;
     size -= 1;
   }
+  if (!version.empty())
+    render::Text(version.c_str(), nx + kNoteTextX + kNoteTextW - corner,
+                 ny + kNoteTextY - g_skin->noteUp + kNoteLineH * (kNoteMaxLines - 1) + (kNoteSize - kVersionSize),
+                 kVersionSize, kFaded, 2);
   const float lineH = kNoteLineH * size / kNoteSize;
   for (size_t i = 0; i < lines.size() && i < kNoteMaxLines + 2; ++i)
     render::Text(lines[i].c_str(), nx + kNoteTextX, ny + kNoteTextY - g_skin->noteUp + lineH * i, size, c);
@@ -1207,12 +1238,13 @@ void DrawMenu(const input::State& in) {
     help = g_note;
   } else if (cur.kind == kRowOption) {
     const auto& o = options::All()[cur.index];
-    // Si el panel de la derecha ya trae el texto de la opción (su descripción,
-    // o su ayuda junto a su foto propia), abajo no se repite.
-    const bool inPanel = !options::OptionDescription(cur.index).empty() ||
-        (!o.help.empty() && g_mod >= 0 && g_mod < static_cast<int>(mods.size()) &&
-         PreviewForOption(mods[g_mod], o.label) >= 0);
-    if (!inPanel) help = o.help;
+    // Si ya sale bajo su foto, abajo no se repite. Si no, la ayuda y lo que
+    // agregue su descripción, juntas.
+    if (g_mod < 0 || g_mod >= static_cast<int>(mods.size()) || !TextInPanel(mods[g_mod], cur.index)) {
+      help = o.help;
+      const std::string more = options::OptionDescription(cur.index);
+      if (!more.empty() && more != help) help += (help.empty() ? "" : " ") + more;
+    }
     if (o.flags & BARREL_OPTION_RESTART) help += help.empty() ? "Applies after restarting the game." : " (restart)";
   } else if (cur.kind == kRowPage) {
     help = g_pages[cur.index].help;

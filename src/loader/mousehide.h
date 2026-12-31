@@ -44,4 +44,31 @@ struct MouseHide {
   }
 };
 
+// En ventana, el juego solo toma el ratón con un clic: al arrancar (o si lo suelta
+// jugando) el puntero de Windows se quedaba a la vista. true = pedírselo otra vez.
+// Si tras kTries sigue a la vista (ratón apagado en el juego), se deja hasta que
+// la ventana se active de nuevo.
+struct GrabWatch {
+  static constexpr unsigned long long kShownMs = 250;  // a la vista todo este rato
+  static constexpr unsigned long long kRetryMs = 1000;
+  static constexpr int kTries = 3;
+
+  unsigned long long since = 0, askedAt = 0;
+  int tries = 0;
+
+  void Reset() { *this = {}; }
+  bool Want(bool shown, bool menuOpen, unsigned long long now) {
+    if (!shown || menuOpen) {
+      since = 0;
+      if (!shown) tries = 0;
+      return false;
+    }
+    if (!since) since = now;
+    if (tries >= kTries || now - since < kShownMs || (askedAt && now - askedAt < kRetryMs)) return false;
+    askedAt = now;
+    ++tries;
+    return true;
+  }
+};
+
 }  // namespace barrel::input

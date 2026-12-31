@@ -10,7 +10,7 @@ foreach(entry "SophieFixes:Sophie Fixes:BARREL_GAME_SOPHIE" "JourneyFixes:Journe
   list(GET parts 1 title)
   list(GET parts 2 game)
   add_library(${target} SHARED fixes.cpp artmap.cpp controller.cpp mousecamera.cpp chainbuttons.cpp bigtalk.cpp itemuse.cpp
-    mapcursor.cpp menumouse.cpp nopopin.cpp textwidth.cpp titlescreen.cpp unpackthreads.cpp loadprofile.cpp filesearch.cpp bigread.cpp ${PLUGINS}/NoGpuWait/nogpuwait.cpp ${PLUGINS}/FastLoader/aob.cpp)
+    mapcursor.cpp menumouse.cpp nopopin.cpp screenmouse.cpp textwidth.cpp titlescreen.cpp unpackthreads.cpp loadprofile.cpp filesearch.cpp bigread.cpp earlychars.cpp voicewait.cpp quitwait.cpp loadwait.cpp photomode.cpp gathercursor.cpp physicsrate.cpp ${PLUGINS}/NoGpuWait/nogpuwait.cpp ${PLUGINS}/FastLoader/aob.cpp)
   target_compile_definitions(${target} PRIVATE "FIXES_NAME=\"${title}\"" FIXES_GAME=${game})
   barrel_plugin(${target})
   target_link_libraries(${target} PRIVATE d3d11 dxguid cfgmgr32)

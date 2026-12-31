@@ -16,7 +16,7 @@
 #include <cstddef>
 #include <cstdint>
 
-#define BARREL_API_VERSION 10
+#define BARREL_API_VERSION 13
 
 // v4: qué juego cargó el loader (lo saca de la carpeta de Documentos que el
 // exe trae escrita, "KoeiTecmo\Atelier ... DX").
@@ -51,6 +51,11 @@ enum BarrelOptionType : uint32_t {
 
 enum : uint32_t {
   BARREL_OPTION_RESTART = 1u << 0,  // se guarda, pero solo se aplica al reiniciar el juego (onChange no se llama)
+  // v12: el plugin guarda el valor en otro archivo (p. ej. el Setting.ini del
+  // juego) dentro de onChange; el loader no lo escribe en BarrelLoader.ini ni
+  // lo cuenta como cambio sin guardar. Un loader más viejo sí lo escribiría:
+  // pregunta con BarrelHasOwnFileOptions().
+  BARREL_OPTION_OWN_FILE = 1u << 1,
 };
 
 struct BarrelOption {
@@ -201,6 +206,27 @@ struct BarrelAPI {
   // Agrega una página de objetos (ver BarrelItemPage). El loader copia la
   // estructura, pero no los textos ni las listas a las que apunta.
   bool (*AddItemPage)(const BarrelItemPage* page);
+
+  // --- v11 ---
+  // Iconos de botones en los textos del menú (etiquetas, lista desplegable y
+  // ayuda). Los caracteres de [firstCp, firstCp + count) se dibujan con sus
+  // propios colores, sin teñirlos del color del texto. `fontView` es un
+  // ID3D11ShaderResourceView* del dispositivo del juego de dónde sacarlos: una
+  // textura del mismo tamaño que la fuente del juego, con cada glifo en su
+  // mismo lugar (p. ej. una copia con otros iconos); nullptr = la del loader.
+  // Si no es del mismo tamaño se usa la del loader. Se puede volver a llamar
+  // (p. ej. al cambiar de mando); el plugin no libera esa vista mientras esté
+  // puesta. Desde cualquier hilo.
+  void (*SetTextIcons)(uint32_t firstCp, uint32_t count, void* fontView);
+
+  // --- v13 ---
+  // El plugin se queda con un Barrel Mod (`mod` = nombre de su carpeta en
+  // barrel\mods\, sin distinguir mayúsculas) y lo prende o lo apaga. Desde la
+  // primera llamada el mod ya no sale aparte en el menú: su opción es la del
+  // plugin. Cuenta la próxima vez que el juego cargue cada archivo, igual que
+  // el interruptor del mod. Llámala dentro de BarrelPluginInit y luego cuando
+  // quieras, desde cualquier hilo. false = no hay un mod con ese nombre.
+  bool (*SetModEnabled)(const char* mod, bool enabled);
 };
 
 inline bool BarrelHasOptions(const BarrelAPI* api) {
@@ -245,6 +271,18 @@ inline bool BarrelHasOptionDescription(const BarrelAPI* api) {
 
 inline bool BarrelHasItemPage(const BarrelAPI* api) {
   return api && api->version >= 10 && api->size >= offsetof(BarrelAPI, AddItemPage) + sizeof(void*);
+}
+
+inline bool BarrelHasOwnFileOptions(const BarrelAPI* api) { return api && api->version >= 12; }
+
+inline bool BarrelHasTextIcons(const BarrelAPI* api) {
+  return api && api->version >= 11 && api->size >= offsetof(BarrelAPI, SetTextIcons) + sizeof(void*) &&
+         api->SetTextIcons;
+}
+
+inline bool BarrelHasModControl(const BarrelAPI* api) {
+  return api && api->version >= 13 && api->size >= offsetof(BarrelAPI, SetModEnabled) + sizeof(void*) &&
+         api->SetModEnabled;
 }
 
 using BarrelPluginInit_t = void (*)(const BarrelAPI* api);

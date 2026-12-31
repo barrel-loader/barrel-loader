@@ -10,4 +10,14 @@ namespace barrel::mods {
 // antes de cargar los plugins.
 void Init(const std::wstring& gameDir, const std::wstring& iniPath);
 
+// Un interruptor por mod en el menú, salvo los que tomó un plugin. Va después
+// de cargar los plugins.
+void AddSwitches();
+
+// BarrelAPI::SetModEnabled.
+bool SetEnabled(const char* mod, bool enabled);
+
+// [Mod] Version del mod.ini; vacía si no trae.
+std::string Version(const std::string& mod);
+
 }  // namespace barrel::mods

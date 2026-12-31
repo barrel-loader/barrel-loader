@@ -25,6 +25,7 @@
 #include "options.h"
 #include "plugins.h"
 #include "proxy.h"
+#include "render.h"
 #include "ui.h"
 
 namespace barrel {
@@ -181,6 +182,8 @@ void Init() {
   g_api.SetOptionEnabled = &options::SetEnabled;
   g_api.SetOptionDescription = &options::SetOptionDescription;
   g_api.AddItemPage = &ui::AddItemPage;
+  g_api.SetTextIcons = &render::SetTextIcons;
+  g_api.SetModEnabled = &mods::SetEnabled;
 
   // Menú de mods (antes de los plugins: ellos registran sus opciones al iniciar).
   const std::wstring ini = g_exeDir + L"BarrelLoader.ini";
@@ -215,6 +218,8 @@ void Init() {
   } else {
     log::Write("plugins: desactivados en el ini");
   }
+  // Los interruptores de los mods, ya sabiendo cuáles tomó un plugin.
+  mods::AddSwitches();
 
   log::Write("init listo en %.2f ms", log::NowMs() - t0);
 }

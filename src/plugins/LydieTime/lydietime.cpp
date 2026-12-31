@@ -492,13 +492,13 @@ struct Choice {
 
 // Índice 0 = como en Lydie & Suelle, 1 = como en Firis.
 Choice g_choices[] = {
-    {&g_realTime, L"Clock", "Clock", "Real time: 1 minute every half second while you explore. Walking costs nothing.",
+    {&g_realTime, L"Clock", "Clock", "1 minute every half second while you explore. Walking costs nothing.",
      {"Real time", "Original"}, {L"RealTime", L"Original"}},
-    {&g_freeGathering, L"Gathering", "Gathering time", "Free: gathering takes no time. Original: 30 minutes each.",
+    {&g_freeGathering, L"Gathering", "Gathering time", "Instead of 30 minutes each.",
      {"Free", "Original"}, {L"Free", L"Original"}},
-    {&g_movingSun, L"Sun", "Sun and shadows", "Moving: sun, moon and shadows move all day. The sky changes slowly.",
+    {&g_movingSun, L"Sun", "Sun and shadows", "All day, the moon too. The sky changes slowly.",
      {"Moving", "Original"}, {L"Moving", L"Original"}},
-    {&g_steadyZones, L"WeatherZones", "Weather zones", "Steady: the sky does not flip when you step on a zone's edge.",
+    {&g_steadyZones, L"WeatherZones", "Weather zones", "The sky does not flip when you step on a zone's edge.",
      {"Steady", "Original"}, {L"Steady", L"Original"}},
 };
 
@@ -516,8 +516,7 @@ extern "C" __declspec(dllexport) void BarrelPluginInit(const BarrelAPI* api) {
   g_api = api;
   if (BarrelHasPluginDescription(api))
     api->SetPluginDescription("LydieTime",
-                              "Time works like in Atelier Lydie & Suelle: the clock runs in real time, the sun and "
-                              "the shadows move with it, and gathering is free.");
+                              "Original on any option keeps it as in Firis.");
   const std::wstring ini = std::wstring(api->gameDir) + L"BarrelLoader.ini";
   if (GetPrivateProfileIntW(L"LydieTime", L"Enabled", 1, ini.c_str()) == 0) {
     LOG("LydieTime: apagado en el ini");

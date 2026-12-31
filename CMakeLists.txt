@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(BarrelLoader VERSION 0.1.0 LANGUAGES C CXX)
+project(BarrelLoader VERSION 0.2.1 LANGUAGES C CXX)
 
 if(NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
   message(FATAL_ERROR "Barrel Loader is x64 only (use -A x64).")

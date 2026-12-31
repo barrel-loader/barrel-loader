@@ -96,6 +96,10 @@ int Add(const BarrelOption* o) {
           for (const char* c = x.choiceLabels.back().c_str(); *c; ++c) v += static_cast<wchar_t>(*c);
         }
         x.choiceValues.push_back(v);
+        // En el menú, igual que las opciones de sí/no; el ini conserva su valor.
+        std::string& shown = x.choiceLabels.back();
+        if (_stricmp(shown.c_str(), "on") == 0) shown = "ON";
+        if (_stricmp(shown.c_str(), "off") == 0) shown = "OFF";
       }
       if (o->size >= offsetof(BarrelOption, choiceNotes) + sizeof o->choiceNotes && o->choiceNotes) {
         for (uint32_t i = 0; i < o->choiceCount; ++i)
@@ -214,6 +218,11 @@ void Change(int id, int32_t value) {
   if (!(o->flags & BARREL_OPTION_RESTART) && o->onChange && o->applied != value) {
     o->applied = value;
     o->onChange(value, o->user);
+  }
+  // Lo guardó el plugin (o lo rechazó y lo regresó con SetOptionValue).
+  if (o->flags & BARREL_OPTION_OWN_FILE) {
+    std::lock_guard<std::mutex> lk(g_mu);
+    o->saved = o->value;
   }
 }
 

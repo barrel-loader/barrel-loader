@@ -960,8 +960,7 @@ extern "C" __declspec(dllexport) void BarrelPluginInit(const BarrelAPI* api) {
   g_ini = std::wstring(api->gameDir) + L"BarrelLoader.ini";
   if (BarrelHasPluginDescription(api) && InLoader(api, reinterpret_cast<const void*>(api->SetPluginDescription)))
     api->SetPluginDescription("MapSelector",
-                              "Pick any map or area and travel there. Off by default: back up SAVEDATA first, "
-                              "jumping ahead of the story can break your progress.");
+                              "Travel to any map or area.");
 
   if (!FindTagTable() || !FindGameFunctions()) return;
   BuildDestinations();
@@ -1020,7 +1019,7 @@ extern "C" __declspec(dllexport) void BarrelPluginInit(const BarrelAPI* api) {
     d.section = L"MapSelector";
     d.key = L"Destination";
     d.label = "Destination";
-    d.help = "Map or area to travel to. You arrive at its normal entrance.";
+    d.help = "You arrive at its normal entrance.";
     d.value = g_destIdx.load();
     d.choiceLabels = g_labels.data();
     d.choiceValues = g_values.data();
@@ -1036,7 +1035,7 @@ extern "C" __declspec(dllexport) void BarrelPluginInit(const BarrelAPI* api) {
     t.section = L"MapSelector";
     t.key = L"TravelNow";
     t.label = "Travel now";
-    t.help = "Travels right away (only while walking in the field). Goes back to OFF when the trip starts.";
+    t.help = "Only while walking in the field. Goes back to Off when the trip starts.";
     t.value = 0;
     t.onChange = &OnTravelNow;
     g_travelNowId = api->AddOption(&t);
@@ -1048,7 +1047,7 @@ extern "C" __declspec(dllexport) void BarrelPluginInit(const BarrelAPI* api) {
     k.section = L"MapSelector";
     k.key = L"TravelKey";
     k.label = "Travel key";
-    k.help = "Travel to the chosen destination (only while walking in the field).";
+    k.help = "Only while walking in the field.";
     k.value = g_travelKey;
     k.onChange = &OnKey;
     api->AddOption(&k);

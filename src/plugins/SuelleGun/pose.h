@@ -17,13 +17,14 @@ bool KnownSkeleton(const int* parent, int count);
 
 struct Mix {
   float legs = 0;    // 0 = piernas de la pose de apuntar, 1 = las de caminar
-  float legYaw = 0;  // hacia dónde camina, desde donde mira (radianes, + = su izquierda)
+  float legYaw = 0;  // hacia dónde dan los pasos, desde donde mira (radianes, + = su izquierda)
   float pitch = 0;   // + = apunta hacia arriba
 };
 
 // `local`: huesos de la pose de apuntar, cada uno en su papá; ahí queda la mezcla.
-// `walk`: los de caminar, o null. Regresa cómo se movió su pecho (en el modelo),
-// para llevar con él lo que va pegado a las manos.
+// `walk`: los de caminar, o null. La cadera nunca se aleja del pecho más de lo que
+// se puede torcer; lo que falte para ir hacia `legYaw` lo giran los muslos. Regresa
+// cómo se movió su pecho (en el modelo), para llevar con él lo que va en las manos.
 Mat Apply(Mat* local, const Mat* walk, const int* parent, int count, const Mix& mix);
 
 // Lleva cada hueso de `a` hacia el de `b` (0 = a, 1 = b).

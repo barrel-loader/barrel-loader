@@ -736,6 +736,43 @@ void NineSlice(Tex t, Rect r, Rect uv, float l, float tp, float rt, float b, Col
              {us[i], vs[j], us[i + 1] - us[i], vs[j + 1] - vs[j]}, c);
 }
 
+// Iconos dentro del texto (BarrelAPI::SetTextIcons): sin teñir y, si un
+// plugin dio otra textura del mismo tamaño que la fuente, sacados de ahí.
+std::atomic<uint32_t> g_iconFirst{0}, g_iconCount{0};
+std::atomic<ID3D11ShaderResourceView*> g_iconView{nullptr};
+ID3D11ShaderResourceView* g_iconChecked = nullptr;  // solo en el hilo de render
+bool g_iconViewOk = false;
+
+bool SameSizeAsFont(ID3D11ShaderResourceView* v) {
+  ID3D11Resource* res = nullptr;
+  v->GetResource(&res);
+  if (!res) return false;
+  ID3D11Texture2D* tex = nullptr;
+  bool ok = false;
+  if (SUCCEEDED(res->QueryInterface(__uuidof(ID3D11Texture2D), reinterpret_cast<void**>(&tex))) && tex) {
+    D3D11_TEXTURE2D_DESC d{};
+    tex->GetDesc(&d);
+    ID3D11Device* dev = nullptr;
+    tex->GetDevice(&dev);
+    ok = dev == g_dev && static_cast<float>(d.Width) == g_texW[kFont] && static_cast<float>(d.Height) == g_texH[kFont];
+    if (dev) dev->Release();
+    tex->Release();
+  }
+  res->Release();
+  return ok;
+}
+
+ID3D11ShaderResourceView* IconView() {
+  ID3D11ShaderResourceView* v = g_iconView.load(std::memory_order_acquire);
+  if (!v) return g_srv[kFont];
+  if (v != g_iconChecked) {
+    g_iconChecked = v;
+    g_iconViewOk = SameSizeAsFont(v);
+    log::Write("menú: iconos del texto %s", g_iconViewOk ? "con la textura del plugin" : "con la fuente del loader (la del plugin no es del mismo tamaño)");
+  }
+  return g_iconViewOk ? v : g_srv[kFont];
+}
+
 float TextWidth(const char* s, float size) {
   const float k = size / kFontBase;
   float w = 0;
@@ -752,18 +789,36 @@ float Text(const char* s, float x, float y, float size, Color c, int align) {
   if (align == 1) x -= w / 2;
   if (align == 2) x -= w;
   const float k = size / kFontBase;
+  const uint32_t iconFirst = g_iconFirst.load(std::memory_order_relaxed);
+  const uint32_t iconCount = g_iconCount.load(std::memory_order_relaxed);
   while (*s) {
-    const game::Glyph* g = Glyph(NextCp(s));
+    const uint32_t cp = NextCp(s);
+    const game::Glyph* g = Glyph(cp);
     if (!g) g = Glyph('?');
     if (!g) continue;
-    if (g->w > 3 && g->h > 3)
-      Quad(kFont, {x + g->bearing * k, y + g->top * k, g->w * k, g->h * k},
-           {static_cast<float>(g->x), static_cast<float>(g->y), static_cast<float>(g->w),
-            static_cast<float>(g->h)},
-           c);
+    if (g->w > 3 && g->h > 3) {
+      const Rect dst{x + g->bearing * k, y + g->top * k, g->w * k, g->h * k};
+      if (cp - iconFirst < iconCount) {
+        const float tw = g_texW[kFont] ? g_texW[kFont] : 1, th = g_texH[kFont] ? g_texH[kFont] : 1;
+        Push(IconView(), dst.x, dst.y, dst.x + dst.w, dst.y + dst.h, g->x / tw, g->y / th, (g->x + g->w) / tw,
+             (g->y + g->h) / th, {1, 1, 1, c.a});
+      } else {
+        Quad(kFont, dst,
+             {static_cast<float>(g->x), static_cast<float>(g->y), static_cast<float>(g->w),
+              static_cast<float>(g->h)},
+             c);
+      }
+    }
     x += g->advance * k;
   }
   return w;
+}
+
+void SetTextIcons(uint32_t firstCp, uint32_t count, void* fontView) {
+  g_iconCount.store(0, std::memory_order_relaxed);
+  g_iconFirst.store(firstCp, std::memory_order_relaxed);
+  g_iconView.store(static_cast<ID3D11ShaderResourceView*>(fontView), std::memory_order_release);
+  g_iconCount.store(count, std::memory_order_relaxed);
 }
 
 }  // namespace barrel::render

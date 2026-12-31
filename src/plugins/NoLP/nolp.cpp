@@ -269,7 +269,7 @@ extern "C" __declspec(dllexport) void BarrelPluginInit(const BarrelAPI* api) {
   g_api = api;
   if (BarrelHasPluginDescription(api))
     api->SetPluginDescription("NoLP",
-                              "Turns off LP, the energy Firis spends walking, gathering and fighting in the field.");
+                              "Walking, gathering and fighting cost nothing; no gauge and no tired warnings.");
   const std::wstring ini = std::wstring(api->gameDir) + L"BarrelLoader.ini";
   const bool enabled = GetPrivateProfileIntW(L"NoLP", L"Enabled", 1, ini.c_str()) != 0;
   g_enabled.store(enabled);
@@ -284,8 +284,8 @@ extern "C" __declspec(dllexport) void BarrelPluginInit(const BarrelAPI* api) {
     o.plugin = "NoLP";
     o.section = L"NoLP";
     o.key = L"Enabled";
-    o.label = "No LP";
-    o.help = "LP never goes down: no LP gauge, no tired warnings. Saves are not changed.";
+    o.label = "Enabled";
+    o.help = "";
     o.value = enabled;
     o.onChange = &OnChange;
     api->AddOption(&o);

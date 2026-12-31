@@ -290,7 +290,7 @@ extern "C" __declspec(dllexport) void BarrelPluginInit(const BarrelAPI* api) {
   g_api = api;
   if (BarrelHasPluginDescription(api))
     api->SetPluginDescription("FastLoader",
-                              "Faster startup: skips the logos and the opening movie, and can load your last save on its own.");
+                              "Faster startup.");
   g_ini = std::wstring(api->gameDir) + L"BarrelLoader.ini";
 
   const bool skipLogos = IniInt(L"SkipLogos", 1) != 0;
@@ -308,9 +308,9 @@ extern "C" __declspec(dllexport) void BarrelPluginInit(const BarrelAPI* api) {
       bool value;
     };
     const Item items[] = {
-        {"Skip logos", "Skip the Koei Tecmo / Gust logos at startup.", L"SkipLogos", skipLogos},
-        {"Skip opening", "Skip the opening movie at startup.", L"SkipOpening", skipOpening},
-        {"Load last save", "Go straight into your last save (hold Ctrl to skip).", L"AutoLoadLastSave", autoLoad},
+        {"Skip logos", "Koei Tecmo and Gust.", L"SkipLogos", skipLogos},
+        {"Skip opening", "The movie before the title screen.", L"SkipOpening", skipOpening},
+        {"Load last save", "Hold Ctrl to skip it.", L"AutoLoadLastSave", autoLoad},
     };
     for (const Item& it : items) {
       BarrelOption o{};

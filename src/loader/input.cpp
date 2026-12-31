@@ -108,10 +108,14 @@ HWND g_hwnd = nullptr;
 //     puntero está fuera (barra de tareas, título), se manda en cuanto entra.
 //   - El clic con que se regresa a la ventana no llega al juego ni al menú F10:
 //     sus mensajes se tiran y DirectInput ve los botones sueltos hasta soltarlo.
+//   - Al arrancar se hace lo mismo, y también si jugando el puntero queda a la vista.
 std::atomic<bool> g_needGrab{false};  // perdió el foco y el juego no ha vuelto a tomar el ratón
 std::atomic<bool> g_swallow{false};
 std::atomic<ULONGLONG> g_swallowAt{0};
 bool g_sizeMove = false;  // hilo de la ventana
+GrabWatch g_watch;        // hilo de la ventana
+RECT g_menuClip{};        // dónde tenía el juego encerrado el ratón al abrir F10
+bool g_haveMenuClip = false;
 UINT g_msgGrab = 0;
 std::atomic<void*> g_mouseDev{nullptr};  // el ratón de DirectInput del juego
 
@@ -277,6 +281,7 @@ LRESULT CALLBACK WndProc(HWND h, UINT m, WPARAM w, LPARAM l) {
           g_swallowAt.store(GetTickCount64());
           g_swallow.store(true);
         }
+        g_watch.Reset();
         if (g_needGrab.load()) {
           log::Write("regreso: ventana activa otra vez (%s)", LOWORD(w) == WA_CLICKACTIVE ? "con clic" : "sin clic");
           PostMessageW(h, g_msgGrab, 0, 0);  // cuando ya esté al frente y restaurada
@@ -290,7 +295,12 @@ LRESULT CALLBACK WndProc(HWND h, UINT m, WPARAM w, LPARAM l) {
       g_sizeMove = false;
       break;
     case WM_MOUSEMOVE:
-      if (g_needGrab.load(std::memory_order_relaxed)) TryGrab(h);
+      if (g_needGrab.load(std::memory_order_relaxed)) {
+        TryGrab(h);
+      } else if (g_watch.Want(WinCursorShown(), g_block.load(std::memory_order_relaxed), GetTickCount64())) {
+        g_needGrab = true;
+        TryGrab(h);
+      }
       break;
   }
   if (IsButtonMsg(m) && Swallowing()) return 0;
@@ -410,9 +420,29 @@ void AttachWindow(HWND hwnd) {
   g_prevProc = reinterpret_cast<WNDPROC>(
       SetWindowLongPtrA(hwnd, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(&WndProc)));
   log::Write("menú: ventana del juego %p subclaseada", static_cast<void*>(hwnd));
+  g_needGrab = true;  // al arrancar en ventana el juego tampoco toma el ratón sin un clic
+  PostMessageW(hwnd, g_msgGrab, 0, 0);
 }
 
-void SetBlocking(bool on) { g_block.store(on); }
+// El menú suelta el ratón para usar su puntero; al cerrarlo vuelve a donde lo tenía el juego.
+void SetBlocking(bool on) {
+  if (on && !g_block.load()) {
+    RECT c{};
+    g_haveMenuClip = GetClipCursor(&c) && c.right - c.left <= 2 && c.bottom - c.top <= 2;
+    g_menuClip = c;
+  } else if (!on && g_haveMenuClip) {
+    g_haveMenuClip = false;
+    RECT rc{};
+    POINT p{g_menuClip.left, g_menuClip.top};
+    if (Fg(g_hwnd) && GetClientRect(g_hwnd, &rc) && ScreenToClient(g_hwnd, &p)) {
+      if (!PtInRect(&rc, p)) p = {(rc.left + rc.right) / 2, (rc.top + rc.bottom) / 2};  // cambió la ventana
+      ClientToScreen(g_hwnd, &p);
+      const RECT at{p.x, p.y, p.x, p.y};
+      ClipCursor(&at);
+    }
+  }
+  g_block.store(on);
+}
 
 void SetPadCombo(uint16_t mask) { g_comboMask.store(mask); }
 bool TakePadCombo() { return g_comboHit.exchange(false); }

@@ -771,8 +771,7 @@ extern "C" __declspec(dllexport) void BarrelPluginInit(const BarrelAPI* api) {
   g_api = api;
   if (BarrelHasPluginDescription(api))
     api->SetPluginDescription(kPlugin,
-                              "Lets the Corneria doll in your atelier duplicate the items you synthesized, "
-                              "like in the rest of the trilogy. Copies are paid with Milk Points.");
+                              "The doll in your atelier copies the items you synthesized, like in the rest of the trilogy.");
   const std::wstring ini = std::wstring(api->gameDir) + L"BarrelLoader.ini";
   g_enabled.store(ReadIni(L"CorneriaDuplicate", 1, ini) != 0);
   OnCost(ReadIni(L"CorneriaCostMultiplier", 10, ini), nullptr);
@@ -787,8 +786,8 @@ extern "C" __declspec(dllexport) void BarrelPluginInit(const BarrelAPI* api) {
   o.plugin = kPlugin;
   o.section = kSection;
   o.type = BARREL_OPTION_BOOL;
-  o.label = "Corneria duplication";
-  o.help = "Talking to the Corneria doll asks first if you want to duplicate items for Milk Points.";
+  o.label = "Enabled";
+  o.help = "Talking to her asks first.";
   o.key = L"CorneriaDuplicate";
   o.value = g_enabled.load();
   o.onChange = &OnEnabled;
