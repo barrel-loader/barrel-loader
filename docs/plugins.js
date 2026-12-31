@@ -333,7 +333,7 @@ window.BARREL_DATA = {
     "firis": "1.0.0"
    },
    "category": "qol",
-   "about": "Keeps the broom music playing for the whole ride, even when you cross into another music zone."
+   "about": "Choose whether the broom music plays for the whole ride or never plays."
   },
   {
    "id": "suellegun",
