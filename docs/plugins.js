@@ -260,29 +260,7 @@ window.BARREL_DATA = {
     "lydie": "1.0.0"
    },
    "category": "qol",
-   "about": "Small conveniences for exploring, menus and maps.",
-   "description": {
-    "sophie": [
-     "**Gathering balloon**: Shows what a gathering point can give. Items new to you show in gray.",
-     "**Hide Move/Camera help**: From the button bar shown when you stand still."
-    ],
-    "firis": [
-     "**Gathering balloon**: Shows what a gathering point can give. Items new to you show in gray.",
-     "**Event icon on characters**: ! = talking to them starts an event. ? = they have a quest or wait for an item.",
-     "**World map event marks**: Star = main story. ! = event. ? = quest to talk about or deliver.",
-     "**Fast travel from the world map**: Opened from the area map, like at a campfire. No time passes.",
-     "**Sort the save list**: Last saved, Slot number or Play time, from the button bar. Pick the active one again to flip it.",
-     "**Air Drop gauge on foot**: Air left while you walk underwater, on the ship's gauge.",
-     "**Hide Move/Camera help**: From the button bar shown when you stand still."
-    ],
-    "lydie": [
-     "**Gathering balloon**: Shows what a gathering point can give. Items new to you show in gray.",
-     "**Recipe hint pages**: Related Item also works on recipe hints and opens the page of what they ask for.",
-     "**Cold Idle**: In the snow, the twin you control starts to shiver after standing still for a while.",
-     "**Always Snow in Morrakis Range**: In Fated Foothills and Eternal Peak. Other places keep their weather.",
-     "**Hide Move/Camera help**: From the button bar shown when you stand still."
-    ]
-   }
+   "about": "Small conveniences for exploring, menus and maps, such as seeing what a gathering point can give."
   },
   {
    "id": "nomanuallink",
@@ -299,10 +277,7 @@ window.BARREL_DATA = {
     "lydie": "1.0.0"
    },
    "category": "qol",
-   "about": "Keeps Show Manual in the main menu (SELECT / M) from opening the web browser.",
-   "description": [
-    "**Show Manual**: QR only keeps just the QR screen. Vanilla opens the browser, as the game ships."
-   ]
+   "about": "Keeps Show Manual in the main menu from opening your web browser."
   },
   {
    "id": "fastloader",
@@ -319,25 +294,7 @@ window.BARREL_DATA = {
     "lydie": "1.0.0"
    },
    "category": "qol",
-   "about": "Faster startup.",
-   "description": {
-    "sophie": [
-     "**Skip logos**: Koei Tecmo and Gust.",
-     "**Skip opening**: The movie before the title screen.",
-     "**Load last save**: Hold Ctrl to skip it.",
-     "**Skip forced loading**: Show Now Loading only when a load takes more than a second."
-    ],
-    "firis": [
-     "**Skip logos**: Koei Tecmo and Gust.",
-     "**Skip opening**: The movie before the title screen.",
-     "**Load last save**: Hold Ctrl to skip it."
-    ],
-    "lydie": [
-     "**Skip logos**: Koei Tecmo and Gust.",
-     "**Skip opening**: The movie before the title screen.",
-     "**Load last save**: Hold Ctrl to skip it."
-    ]
-   }
+   "about": "Skips the logos and the opening movie, and can load your last save at startup."
   },
   {
    "id": "lydietime",
@@ -350,13 +307,7 @@ window.BARREL_DATA = {
     "firis": "1.0.0"
    },
    "category": "qol",
-   "description": [
-    "**Clock, Real time**: 1 minute every half second while you explore. Walking costs nothing.",
-    "**Gathering time, Free**: Instead of 30 minutes each.",
-    "**Sun and shadows, Moving**: All day, the moon too. The sky changes slowly.",
-    "**Weather zones, Steady**: The sky does not flip when you step on a zone's edge.",
-    "Original on any option keeps it as in Firis."
-   ]
+   "about": "Time passes in real time while you explore, like in Lydie & Suelle."
   },
   {
    "id": "alchemymastery",
@@ -382,9 +333,7 @@ window.BARREL_DATA = {
     "firis": "1.0.0"
    },
    "category": "qol",
-   "description": [
-    "**Plays**: Always keeps it for the whole ride, even across music zones. Never leaves the area's music playing."
-   ]
+   "about": "Keeps the broom music playing for the whole ride, even when you cross into another music zone."
   },
   {
    "id": "suellegun",
@@ -397,14 +346,7 @@ window.BARREL_DATA = {
     "lydie": "1.0.1"
    },
    "category": "lore",
-   "about": "Break objects, provoke enemies from afar and defeat the weak ones without a battle. Only with Suelle; her kick stays the same.",
-   "description": [
-    "**Shot damage**: A kick does 1. Most objects have 5.",
-    "**One-shot weak enemies**: Common enemies this many levels below your party, without a battle. 0 turns it off.",
-    "**Angry enemies**: Those that survive a shot chase you this much faster, up to 3 shots. 0 turns it off.",
-    "**Angry enemies jump**: Over short obstacles, with one of their own attacks.",
-    "**Disrespecting the dead**: Shoot there and the bullet comes back. It is a real defeat: she loses part of the basket and wakes up at home."
-   ]
+   "about": "Suelle draws her guns in the field to break objects, provoke enemies from afar and defeat the weak ones without a battle."
   },
   {
    "id": "twinfollow",
@@ -417,12 +359,7 @@ window.BARREL_DATA = {
     "lydie": "1.0.1"
    },
    "category": "lore",
-   "about": "The twin you are not playing walks behind you in the field, with her own walk and run animations.",
-   "description": [
-    "**Distance**: Behind you, in cm.",
-    "**Change twins in the field**: While standing still, the button bar offers Change Character: you take over the other twin on the spot.",
-    "**Twin helps you break things**: When you keep hitting an object with a life bar. You still land the last hit, and you get the items from her hits as well."
-   ]
+   "about": "The twin you are not playing walks behind you in the field, with her own walk and run animations."
   },
   {
    "id": "nolp",
@@ -435,7 +372,7 @@ window.BARREL_DATA = {
     "firis": "1.0.0"
    },
    "category": "qol",
-   "about": "Walking, gathering and fighting cost nothing; no gauge and no tired warnings."
+   "about": "Walking, gathering and fighting cost no LP, with no gauge and no tired warnings."
   },
   {
    "id": "mapselector",
@@ -452,12 +389,7 @@ window.BARREL_DATA = {
     "lydie": "1.0.0"
    },
    "category": "dev",
-   "about": "Travel to any map or area.",
-   "description": [
-    "**Enabled**: Back up SAVEDATA first! Jumping ahead of the story can break progress.",
-    "**Destination**: You arrive at its normal entrance.",
-    "**Travel now**: Only while walking in the field. Goes back to Off when the trip starts."
-   ]
+   "about": "Travel to any map or area. Back up SAVEDATA first: jumping ahead of the story can break your progress."
   },
   {
    "id": "eventselector",
@@ -474,13 +406,7 @@ window.BARREL_DATA = {
     "lydie": "1.0.0"
    },
    "category": "dev",
-   "about": "Mark any event as seen or not seen, or play it.",
-   "description": [
-    "**Enabled (game breaking)**: Back up SAVEDATA first.",
-    "**Group**: Tag prefix. All events are listed, unused and test ones too.",
-    "**Seen**: In the loaded game. Map objects update when you re-enter the map.",
-    "**Play now**: When you close this menu, while walking in the field."
-   ]
+   "about": "Mark any event as seen or not seen, or play it. Back up SAVEDATA first: it can break your story progress."
   },
   {
    "id": "itemselector",
@@ -493,11 +419,7 @@ window.BARREL_DATA = {
     "firis": "1.0.0"
    },
    "category": "dev",
-   "about": "A testing tool. Items go to your basket, or to the container inside the atelier.",
-   "description": [
-    "**Enabled**: Added items stay if you save your game.",
-    "**Add items**: Any item, with its quality and traits."
-   ]
+   "about": "Add any item to your basket, or to the container inside the atelier, with the quality and traits you want."
   },
   {
    "id": "nobackpack",
@@ -510,7 +432,7 @@ window.BARREL_DATA = {
     "firis": "1.0.0"
    },
    "category": "qol",
-   "about": "Like in the prologue. Cosmetic only."
+   "about": "Removes Firis' backpack, like in the prologue. Only her look changes."
   },
   {
    "id": "corneriaduplicates",
@@ -523,11 +445,7 @@ window.BARREL_DATA = {
     "firis": "1.0.0"
    },
    "category": "lore",
-   "about": "The doll in your atelier copies the items you synthesized, like in the rest of the trilogy.",
-   "description": [
-    "**Enabled**: Talking to her asks first.",
-    "**Copy cost**: Milk Points per copy = this x the item's price (or its quality, if higher)."
-   ]
+   "about": "The Corneria doll in your atelier copies the items you synthesized, like in the rest of the trilogy."
   }
  ],
  "extraGroups": [
