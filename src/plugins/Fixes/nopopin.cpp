@@ -19,6 +19,13 @@
 // alguno, salen los que ya están y el resto como siempre. Quien llega con la
 // imagen a la vista (otra hora del día) sigue como siempre.
 //
+// El desvanecido no es transparencia: el juego pinta el modelo al 30% de su color y
+// lo sube al 100% en 0.2 s. Si todos ya llegaron cuando la pantalla apenas empieza a
+// aclararse (kCoveredMs), ese pintado se alcanza a ver encima del fundido: en el
+// Atelier, Plachta salía como silueta oscura aunque su modelo ya estaba completo
+// (2026-12-30). En ese caso se terminan sin él, con el segundo argumento del propio
+// juego ([vt+0x58](personaje, 1)). Quien llega más tarde lo conserva.
+//
 // Las tres esperas de carga del juego (un archivo, una cola, todas las colas)
 // revisan, duermen 10 µs y vuelven a revisar; Windows redondea ese sueño a su tic
 // (15.6 ms si nadie en el proceso pidió un reloj más fino), así que cada revisión
@@ -222,8 +229,9 @@ constexpr int kPrefetchQueue = 0;
 constexpr const wchar_t* kPeopleFile = L"SophieFixes-gente.txt";
 constexpr size_t kLists[] = {0x10, 0x38, 0x68};  // gente, objetos, enemigos (vectores)
 constexpr size_t kOff = 0xA9, kActive = 0xAB, kDone = 0x117;
-constexpr size_t kPollSlot = 0x18 / sizeof(void*), kArrived = 0x60 / sizeof(void*);
+constexpr size_t kPollSlot = 0x18 / sizeof(void*), kArrived = 0x60 / sizeof(void*), kFinish = 0x58 / sizeof(void*);
 constexpr double kGiveUpMs = 3000;  // si alguno no llega, a los 3 s salen los demás
+constexpr double kCoveredMs = 100;  // desde que se abre el mapa o empieza a aclararse (0.3 s): la imagen sigue muy oscura. Al cargar partida en el Atelier, Plachta llegó a los 75
 constexpr double kFrameMs = 2;      // los sondeos de un cuadro pasan todos en menos de esto
 
 struct FadeMode {
@@ -234,6 +242,7 @@ using ChangeMapFn = bool (*)(void* field, void* where);
 using FadeFn = void (*)(void* contrast, int mode, float seconds);
 using PollFn = bool (*)(uint8_t* character, float dt);
 using ArrivedFn = bool (*)(uint8_t* character);
+using FinishFn = void (*)(uint8_t* character, bool noFade);
 using SleepFn = void (*)(const void* until);
 
 uint8_t* g_change = nullptr;
@@ -1032,8 +1041,32 @@ struct Gathering {
   double start = 0, asked = 0;
 };
 Gathering g_gather;
+// Los que se sueltan con la pantalla todavía negra: su sondeo de ese cuadro los termina sin desvanecido.
+struct NoFade {
+  uint8_t* characters = nullptr;
+  int count = 0;
+  uint8_t* who[kMaxPending] = {};
+};
+NoFade g_noFade;
 
-void Gather() { g_gather = {*g_characters, NowMs(), -1e9}; }
+void Gather() {
+  g_gather = {*g_characters, NowMs(), -1e9};
+  g_noFade.count = 0;
+}
+
+bool TakeNoFade(uint8_t* character) {
+  if (!g_noFade.count) return false;
+  if (*g_characters != g_noFade.characters) {
+    g_noFade.count = 0;
+    return false;
+  }
+  for (int i = 0; i < g_noFade.count; ++i)
+    if (g_noFade.who[i] == character) {
+      g_noFade.who[i] = g_noFade.who[--g_noFade.count];
+      return true;
+    }
+  return false;
+}
 
 // ¿Sigue apagado quien ya llegó? Se pregunta a todos una vez por cuadro, en el
 // primer sondeo de alguien sin terminar; si dicen que sí, se suelta a todos antes
@@ -1057,13 +1090,22 @@ bool StillGathering() {
   });
   const double ms = now - g_gather.start;
   if (waiting && ms < kGiveUpMs) return true;
+  uint8_t* const characters = g_gather.characters;
   g_gather.characters = nullptr;
+  g_noFade.count = 0;
+  if (!waiting && ms < kCoveredMs) {
+    g_noFade.characters = characters;
+    ForEach(characters, [](uint8_t* c) {
+      if (!c[kDone] && Polled(c) && g_noFade.count < kMaxPending) g_noFade.who[g_noFade.count++] = c;
+    });
+  }
   if (g_log) {
     if (waiting)
       g_log("Fixes: a los %.0f ms todavía faltaban %d; salen los %d que ya estaban y los demás como en el juego", ms,
             waiting, ready);
     else if (ready)
-      g_log("Fixes: los %d que faltaban salen juntos, %.0f ms después", ready, ms);
+      g_log("Fixes: los %d que faltaban salen juntos, %.0f ms después%s", ready, ms,
+            g_noFade.count ? ", sin desvanecido (la pantalla apenas se aclara)" : "");
   }
   return false;
 }
@@ -1078,6 +1120,13 @@ bool HkPoll(uint8_t* character, float dt) {
     character[kOff] = 0;
     character[kActive] = 0;
     return true;
+  }
+  if (!character[kDone] && TakeNoFade(character) && Arrived(character)) {
+    // Lo mismo que hace su sondeo al terminarlo, pero sin desvanecido.
+    character[kOff] = 0;
+    character[kActive] = 1;
+    reinterpret_cast<FinishFn>(Vt(character)[kFinish])(character, true);
+    if (!character[kActive]) return true;  // igual que el juego: terminarlo lo dejó apagado
   }
   return g_origPoll(character, dt);
 }
