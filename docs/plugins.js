@@ -272,7 +272,7 @@ window.BARREL_DATA = {
     "lydie"
    ],
    "version": {
-    "sophie": "1.0.0",
+    "sophie": "1.0.1",
     "firis": "1.0.0",
     "lydie": "1.0.0"
    },
