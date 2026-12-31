@@ -432,7 +432,7 @@ window.BARREL_DATA = {
     "firis": "1.0.0"
    },
    "category": "qol",
-   "about": "Removes Firis' backpack, like in the prologue. Only her look changes."
+   "about": "Removes Firis' backpack, like in the prologue."
   },
   {
    "id": "corneriaduplicates",
